@@ -1,0 +1,103 @@
+name: Lean proof
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lemma57:
+    name: Lucas 5.7
+    runs-on: ubuntu-22.04
+    timeout-minutes: 120
+    env:
+      LEAN_NUM_THREADS: "2"
+      EXPECTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ env.EXPECTED_SHA }}
+          persist-credentials: false
+
+      - name: Identify revision and check inputs
+        working-directory: lean
+        shell: bash
+        run: |
+          set -euo pipefail
+          git rev-parse HEAD
+          test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
+          test ! -e .lake
+          test ! -e lakefile.lean
+          sha256sum --check <<'PINS'
+          dd887f346b2068798cec33dc94cd7c82c7c461a4e01f57dcc353f35f8a565c24  lean-toolchain
+          7d785eea440825f67cedda2c3ebe8e05a181431862112f462db71b2e7880bc59  lake-manifest.json
+          b1ec19764a2ae4ce93b968c8d0e773c9c645e7039266647b533aaa66a5ac8360  lakefile.toml
+          064a87fbee150eae22d732ac7f21ca28a9247eccf9c27132386b7ac6f0b92b2d  AtlasLean/Audit57.lean
+          86fc47ea9134a393974ad199f95dcfdd6dadd7037a09922397be32bb69a30a19  Check57.lean
+          864adf514ad1083852bd2960598cacbaf9d06a4a84f7f0a5278154526bebef18  AtlasLean/Paper57.lean
+          PINS
+          sha256sum AtlasLean.lean AtlasLean/*.lean
+          if ! command -v bwrap > /dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y bubblewrap
+          fi
+          bwrap --version
+
+      - name: Install pinned Lean and build default targets
+        uses: leanprover/lean-action@ba3fdfe5c4476c925da13bf11a005ddb47e47aee
+        with:
+          lake-package-directory: lean
+          auto-config: 'false'
+          use-github-cache: 'false'
+          use-mathlib-cache: 'true'
+          build: 'true'
+          test: 'false'
+          lint: 'false'
+
+      - name: Check signature and transitive axiom dependencies
+        working-directory: lean
+        shell: bash
+        run: |
+          set -euo pipefail
+          lean --version
+          lake --version
+          lake build AtlasLean
+          lake env lean Check57.lean
+          git diff --exit-code -- lean-toolchain lake-manifest.json lakefile.toml AtlasLean.lean AtlasLean Check57.lean
+
+      - name: Require rejection of a deliberately introduced axiom
+        working-directory: lean
+        shell: bash
+        run: |
+          set -euo pipefail
+          probe=$(mktemp ./Negative57XXXXXXXX.lean)
+          trap 'rm -f -- "$probe"' EXIT
+          cat Check57.lean > "$probe"
+          cat >> "$probe" <<'NEGATIVE'
+          axiom audit57Forbidden : False
+          theorem audit57Indirect : False := audit57Forbidden
+          run_cmd requireStandard57 ``audit57Indirect
+          NEGATIVE
+          if lake env lean "$probe" > "$RUNNER_TEMP/negative57.log" 2>&1; then
+            echo "Unexpected acceptance of a nonstandard axiom"
+            exit 1
+          fi
+          cat "$RUNNER_TEMP/negative57.log"
+          grep -F 'AUDIT57_FORBIDDEN audit57Forbidden' "$RUNNER_TEMP/negative57.log"
+
+      - name: Replay default targets with the kernel in a sandbox
+        working-directory: lean
+        shell: bash
+        run: |
+          set -euo pipefail
+          lake check --json | tee "$RUNNER_TEMP/lean57.json"
+          python3 - "$RUNNER_TEMP/lean57.json" <<'PY'
+          import json, sys
+          with open(sys.argv[1], encoding="utf-8") as file:
+              report = json.load(file)
+          if report["judgement"] != "accepted" or report["sandboxed"] is not True:
+              raise SystemExit("Required an accepted sandboxed replay")
+          PY

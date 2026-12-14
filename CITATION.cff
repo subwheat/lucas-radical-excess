@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "Please cite the accompanying manuscript when using this work."
+title: "The Mean Radical Excess along Lucas Norm Lines and the Lucas–Wieferich Weight"
+type: software
+version: 1.0.0
+date-released: "2026-12-14"
+repository-code: "https://github.com/subwheat/lucas-radical-excess"
+authors:
+  - family-names: "Tournier"
+    given-names: "Julien"
+    affiliation: "Independent Researcher, France"
+    email: "julien@ecomail.fr"
+    orcid: "https://orcid.org/0009-0004-6298-7303"
+keywords:
+  - Lucas sequences
+  - abc conjecture
+  - radical
+  - Lucas–Wieferich primes
+  - Lean 4
+  - formal verification
+license: MIT

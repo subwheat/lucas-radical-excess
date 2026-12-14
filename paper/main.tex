@@ -1,0 +1,1013 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=26mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage[expansion=false]{microtype}
+\usepackage{hyperref}
+\hypersetup{hidelinks}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+
+\DeclareMathOperator{\rad}{rad}
+\DeclareMathOperator{\Gal}{Gal}
+\DeclareMathOperator{\Nm}{N}
+\DeclareMathOperator{\disc}{disc}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\F}{\mathbb F}
+\newcommand{\fP}{\mathfrak P}
+\newcommand{\fl}{\mathfrak l}
+\newcommand{\repourl}{https://github.com/subwheat/lucas-radical-excess}
+\newcommand{\atlasurl}{https://github.com/subwheat/atlas-nogo}
+
+\setlength{\emergencystretch}{2em}
+\allowdisplaybreaks[2]
+
+\title{The Mean Radical Excess along Lucas Norm Lines\\ and the Lucas--Wieferich Weight}
+\author{Julien Tournier\\ \small Independent Researcher, France\\ \small \texttt{julien@ecomail.fr}\\ \small ORCID: \href{https://orcid.org/0009-0004-6298-7303}{0009-0004-6298-7303}}
+\date{December 2026\\[2pt] \small Version 1.0}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Let $(U_n)$, $(V_n)$ be the Lucas sequences of a nondegenerate pair $(P,Q)$ with $\gcd(P,Q)=1$ and
+$D=P^2-4Q<0$. The norm identity $V_n^2+|D|U_n^2=4Q^n$ gives, after removing a power of $2$, a
+coprime triple $a_n+b_n=c_n$. We study the radical excess $E_n=\log(c_n/\rad(a_nb_nc_n))$ along
+such a ``line''. First, without any hypothesis, the mean $\frac1N\sum_{n\le N}E_n$ converges in
+$(-\infty,+\infty]$ to an explicit limit, and the limit is finite if and only if a single series
+$W(P,Q)=\sum_p(r_p-1)\log p/\tau'_p$ over the Lucas--Wieferich primes of the line converges; here
+$\tau_p$ is the rank of apparition, $\tau'_p=\tau_p/\gcd(2,\tau_p)$ and $r_p=v_p(U_{\tau_p})$. Whether $W<\infty$ is open on every
+line. Second, again without any $abc$-type hypothesis, the part of $W$ carried by the primes
+$p\le X^{3/2-\delta}$ has a finite mean over all lines of height $Q\le X$, with the explicit limit
+$C_L=0.87973\ldots$; the key step is a rigidity count for products of the ratios $\alpha/\beta$.
+The local input, that exactly $p^{j}$ of the $p^{2j}$ lifts modulo $p^{j+1}$ of an admissible class
+modulo $p$ satisfy $p^{j+1}\mid U_{\tau_p}$, is known (Riasat); we provide a formal verification of it
+in Lean~4 with Mathlib. We also record the imaginary-line analogue of Laniewski's Mersenne
+criterion: a late triple of quality above a fixed $q_0>1$ forces a Lucas--Wieferich prime of large
+rank.
+\end{abstract}
+\noindent\textbf{Keywords.} Lucas sequences; Lucas--Wieferich primes; rank of apparition; radical; abc conjecture; linear forms in logarithms; formal verification; Lean.
+
+\noindent\textbf{2020 Mathematics Subject Classification.} Primary 11B39; Secondary 11D75, 11J86, 11N37, 68V20.
+
+%=====================================================================
+\section{Introduction}\label{sec:intro}
+
+For a nonzero integer $m$ write $\rad(m)$ for the product of the primes dividing $m$. The $abc$
+conjecture of Masser and Oesterl\'e asserts that for every $\varepsilon>0$ only finitely many
+coprime triples $a+b=c$ of positive integers satisfy $c>\rad(abc)^{1+\varepsilon}$. A natural way to
+probe it is to follow one explicit one-parameter family and ask how the radical excess
+$\log(c/\rad(abc))$ behaves along it. Laniewski \cite{L} did this for the Mersenne line
+$1+(2^m-1)=2^m$: the excess is governed exactly by the Wieferich primes, and $abc$ holds along the
+line if and only if a certain order--defect density of the Wieferich primes vanishes. Those results
+concern the $\limsup$ and individual triples.
+
+This article treats the lines attached to imaginary quadratic norm forms, and looks at \emph{means}
+instead. Let $P,Q$ be coprime integers with $D=P^2-4Q<0$, let $\alpha,\beta$ be the roots of
+$x^2-Px+Q$, assume $\alpha/\beta$ is not a root of unity, and let $U_n=(\alpha^n-\beta^n)/(\alpha-\beta)$,
+$V_n=\alpha^n+\beta^n$. Dividing $V_n^2+|D|U_n^2=4Q^n$ by the gcd of its terms gives a coprime triple
+$T_n=(a_n,b_n,c_n)$; put $E_n=\log(c_n/\rad(a_nb_nc_n))$. For $p\nmid Q$ let $\tau_p$ be the rank of
+apparition of $p$ in $(U_n)$, $\tau'_p=\tau_p/\gcd(2,\tau_p)$, and for $p\nmid 2QD$ let
+$r_p=v_p(U_{\tau_p})$. A prime $p\nmid2QD$ with $r_p\ge2$ is a \emph{Lucas--Wieferich prime} of the
+line \cite{MR}. The pair $(1,2)$ gives $x^2+7y^2=2^{n+2}$, the ``dyadic norm family'' of
+\cite[\S4.4.2]{L}.
+
+\subsection{Results}
+\begin{itemize}
+\item \textbf{One line} (Theorem~\ref{thm:main}). The mean $\frac1N\sum_{n\le N}E_n$ converges in
+$(-\infty,+\infty]$ to
+$\log2+\kappa+\sum_{p\mid2D,\,p\nmid Q}\mu_p\log p+S_0+W$, where $\kappa$ and the $\mu_p$ are explicit
+finite constants, $S_0=\sum_{p\nmid2QD}\log p/((p-1)\tau'_p)$ converges, and
+\[
+W=\sum_{p\nmid 2QD}\frac{(r_p-1)\log p}{\tau'_p}
+\]
+runs over the Lucas--Wieferich primes only. So the mean excess is finite if and only if $W<\infty$.
+No unproved hypothesis is used; the non-elementary inputs are a lower bound for linear forms in two
+logarithms \cite{BW} and Sanna's formula for $v_p(U_n)$ \cite{S}.
+\item \textbf{All lines of bounded height} (Theorem~\ref{thm:A}). Let $B_X$ be the set of coprime
+pairs $P,Q\ge1$ with $1<Q\le X$ and $P^2<4Q$, and let $W_Y$ be $W$ restricted to $p\le Y$. For every fixed
+$0<\delta<3/2$ and $Y=X^{3/2-\delta}$, the mean of $W_Y$ over $B_X$ tends to an explicit constant
+$C_L=0.87973\ldots$, with convergence in law to a local model (Corollary~\ref{cor:law}). No
+$abc$-type hypothesis is used. The proof needs a bound for the number of lines on which $p^K$
+divides $U_{\tau_p}$, obtained by counting products of the ratios $\alpha/\beta$
+(Lemma~\ref{lem:products}).
+\item \textbf{Formal verification} (Section~\ref{sec:lean}). The local count behind $C_L$, that
+exactly $p^{j}$ of the $p^{2j}$ lifts modulo $p^{j+1}$ of an admissible class modulo $p$ satisfy
+$p^{j+1}\mid U_{\tau_p}$, is checked in Lean~4 with Mathlib, with no \texttt{sorry} and no added axiom. For Lemma~\ref{lem:products},
+the only delicate argument of the article, Lean checks the following statement, for integer $X$:
+for all $k,s\ge1$ there is $M$ such that the number $N$ of lines counted in the lemma satisfies
+$N^{ks}\le M X^k p^s$ for all $X\ge2$ and all primes $p>X^{1/4}$. The passage to real $X$ and to
+the notation $X^{o(1)}$ is left to the reader; see Section~\ref{sec:lean2}, which also says how the
+check is run.
+\item \textbf{Hits} (Proposition~\ref{prop:hit}). On a fixed line, a triple $T_n$ with $n$ large and
+quality $\log c_n/\log\rad(a_nb_nc_n)>q_0>1$ forces a Lucas--Wieferich prime $p$ with
+$\tau'_p\mid n$ and $\tau'_p\gg n/d(n)$; and if $W<\infty$ the quality tends to $1$.
+\end{itemize}
+
+\subsection{What is known, and what is not claimed}\label{sec:known}
+We separate what is already in the literature from what we could not find there.
+
+\emph{Known.} The local count is due to Riasat \cite[Thm.~1.3, Cor.~5.1]{R}, who proves that for
+fixed $Q$ the valuation $v_p(U_{\tau_p}(x,Q))$ equals $v_p(x-\hat u)$ for a unique Hensel root $\hat u$,
+and notes the resulting frequency $1/p$; the case of exponent $2$ is also the congruence
+characterization of McIntosh and Roettger \cite[Thm.~1(v)]{MR}. Our Lemma~\ref{lem:local}(2) is its
+two-variable restatement, and our contribution there is only the formal proof.
+Proposition~\ref{prop:hit} is the counterpart, for imaginary lines, of Laniewski's results on the
+Mersenne line \cite[Thms.~6.3, 6.7, 6.46]{L}; the one new ingredient is the angular term
+$-\log|\sin2n\theta|$, which has no analogue on a real line and is controlled by linear forms in
+logarithms. Under the $abc$ conjecture, the powerful part of $U_n$ is $\ll_\delta|\alpha|^{\delta n}$
+(Ribenboim--Walsh \cite{RW}, Yabuta \cite{Y}, Riasat \cite[Lemma~4.1]{R}), so $E_n=o(n)$, and Riasat
+\cite[Thm.~1.1(2)]{R} deduces that the repeated primitive part is negligible relative to the primitive
+part in Ces\`aro mean. These statements are conditional and relative; they do not give the convergence
+of $W$. Conditional lower bounds for the number of Lucas non-Wieferich primes go back to Silverman
+\cite{Si} and Ribenboim \cite{Ri}; see also \cite{AFV}. The idea of counting products has a
+precedent for Fermat quotients \cite{Sh}.
+
+\emph{Not found elsewhere.} We did not find Theorem~\ref{thm:main} (an unconditional mean with its
+exact limit) or Theorem~\ref{thm:A} (a mean over lines) in the literature we consulted, which is
+the list of references of this article. We make no stronger claim of novelty, and would be grateful
+for pointers to earlier work.
+
+\emph{Not proved.} We do not prove $W<\infty$ on any line; that would imply that the
+Lucas--Wieferich primes of the line have relative density $0$ (Remark~\ref{rem:nonwief}), which is
+open for every line. Theorem~\ref{thm:A} is about a truncation of $W$ and says nothing about a
+given line (Remark~\ref{rem:wall}). Nothing here bears on the $abc$ conjecture itself.
+
+\subsection{Organization, and how this text was produced}
+Section~\ref{sec:setting} fixes notation. Section~\ref{sec:line} proves Theorem~\ref{thm:main},
+Section~\ref{sec:hits} proves Proposition~\ref{prop:hit}, Section~\ref{sec:lines} proves
+Theorem~\ref{thm:A} and describes the formal verification, Section~\ref{sec:num} reports numerical
+checks, and Section~\ref{sec:open} lists open questions. The mathematics was developed with the
+assistance of several AI systems and cross-checked between them; Appendix~\ref{app:prov} states
+precisely who drafted and who checked each part.
+
+%=====================================================================
+\section{Setting and notation}\label{sec:setting}
+Throughout, $P,Q$ are coprime integers with $D=P^2-4Q<0$ (so $Q\ge1$), $\alpha,\beta=\bar\alpha$ are the
+roots of $x^2-Px+Q$, and $\gamma=\alpha/\beta$ is assumed not to be a root of unity. This holds
+whenever $Q>1$: otherwise $\gamma+\gamma^{-1}\in\{0,\pm1,\pm2\}$ and $P^2/Q=2+\gamma+\gamma^{-1}$ would
+be an integer, impossible when $Q>1$ and $\gcd(P,Q)=1$. We call such a pair $(P,Q)$ a \emph{line}.
+Put $U_n=(\alpha^n-\beta^n)/(\alpha-\beta)$ and $V_n=\alpha^n+\beta^n$; then $U_n,V_n\ne0$ for
+$n\ge1$. Write $\alpha=\sqrt Q\,e^{i\theta}$ with $0<\theta<\pi$.
+
+For $n\ge1$ let $g_n=\gcd(V_n^2,|D|U_n^2)$ and
+\[
+T_n=(a_n,b_n,c_n)=\Bigl(\tfrac{V_n^2}{g_n},\tfrac{|D|U_n^2}{g_n},\tfrac{4Q^n}{g_n}\Bigr),\qquad
+E_n=\log\frac{c_n}{\rad(a_nb_nc_n)},\qquad q_n=\frac{\log c_n}{\log\rad(a_nb_nc_n)} .
+\]
+We shall see that $g_n$ is a power of $2$ dividing $4$, so $T_n$ is a coprime triple with $a_n+b_n=c_n$.
+For an integer $m\ne0$ put $\Delta(m)=\log(|m|/\rad m)=\sum_p (v_p(m)-1)_+\log p$.
+
+For a prime $p\nmid Q$ let $\tau_p$ be the rank of apparition of $p$ in $(U_n)$, that is the least
+$n\ge1$ with $p\mid U_n$, and $\tau'_p=\tau_p/\gcd(\tau_p,2)$. For $p\nmid 2QD$ the reductions of
+$\alpha,\beta$ are distinct units of $\F_{p^2}$, $\tau_p$ is the order of $\gamma$ modulo $p$, and
+$\tau_p\mid p-\left(\frac Dp\right)$; in particular $p\nmid\tau_p$. For such $p$ put
+$r_p=v_p(U_{\tau_p})\ge1$; $p$ is a \emph{Lucas--Wieferich} (LW) prime of the line if $r_p\ge2$. Put
+\[
+w_m=\sum_{\substack{p\nmid 2QD\\ \tau'_p=m}}(r_p-1)\log p,\qquad
+W=\sum_{m\ge1}\frac{w_m}{m}=\sum_{p\nmid 2QD}\frac{(r_p-1)\log p}{\tau'_p}\in[0,+\infty].
+\]
+We write $d(n)$ for the number of divisors of $n$ and $\varphi$ for Euler's function.
+
+%=====================================================================
+\section{The mean excess along one line}\label{sec:line}
+
+\begin{theorem}\label{thm:main}
+The limit $\displaystyle \mathcal E=\lim_{N\to\infty}\frac1N\sum_{n=1}^N E_n$ exists in $(-\infty,+\infty]$ and
+\[
+\mathcal E=\log 2+\kappa+\sum_{p\mid 2D,\;p\nmid Q}\mu_p\log p+S_0+W,
+\]
+where $\kappa$ is the mean of an explicit periodic sequence (Lemma~\ref{lem:K}),
+$\mu_p$ ($p\mid 2D$) are explicit finite constants (Lemma~\ref{lem:mu}),
+\[
+S_0=\sum_{p\nmid 2QD}\frac{\log p}{(p-1)\,\tau'_p}<\infty,\qquad
+W=\sum_{p\nmid 2QD}\frac{(r_p-1)\log p}{\tau'_p}.
+\]
+In particular $\mathcal E<\infty$ if and only if $W<\infty$.
+\end{theorem}
+
+$S_0$ converges unconditionally (Lemma~\ref{lem:S0}); $W$ is a sum over the Lucas--Wieferich primes
+only, and its convergence is open on every line.
+
+\subsection{An exact decomposition}
+\begin{proposition}\label{prop:dec}
+For every $n\ge1$, $E_n=A_n+\Delta(U_{2n})+K_n$ with
+\begin{align*}
+A_n&=-\log|\sin 2n\theta|,\\
+K_n&=\log2-\log g_n+\tfrac12\log|D|-\log\rad(2Q|D|)+\log\rad\gcd(2D,U_{2n}).
+\end{align*}
+\end{proposition}
+\begin{proof}
+Note first that $U_n,V_n\ne0$ for $n\ge1$, since $\alpha/\beta$ is not a root of unity. From $U_n=2Q^{n/2}\sin(n\theta)/\sqrt{|D|}$ and $V_n=2Q^{n/2}\cos(n\theta)$ one gets
+$|U_{2n}|=|U_nV_n|=2Q^n|\sin2n\theta|/\sqrt{|D|}$. Since $\gcd(P,Q)=1$, $\gcd(U_n,Q)=\gcd(V_n,Q)=1$ and
+$\gcd(U_n,V_n)\mid2$; a prime dividing $g_n$ divides $V_n$ and $4Q^n$, so $g_n$ is a power of $2$.
+A coprime triple $a+b=c$ has exactly one even member, so $2\mid\rad(a_nb_nc_n)$ and
+$\rad(a_nb_nc_n)=\rad(2Q\,D\,U_nV_n)=\rad(2QD)\rad(U_{2n})/\rad\gcd(2D,U_{2n})$ (no prime of $Q$ divides
+$U_{2n}$). Then $\log c_n=n\log Q+\log4-\log g_n$ and
+$\Delta(U_{2n})=n\log Q+\log2+\log|\sin2n\theta|-\tfrac12\log|D|-\log\rad U_{2n}$; subtracting gives the claim.
+\end{proof}
+
+\begin{lemma}\label{lem:K}
+$(K_n)$ is periodic. Hence $\kappa=\lim\frac1N\sum_{n\le N}K_n$ exists and equals its mean over one period.
+\end{lemma}
+\begin{proof}
+$g_n=2^{\min(2v_2(V_n),\,v_2(D)+2v_2(U_n),\,v_2(4Q^n))}$ is determined by $(U_n,V_n)\bmod 4$ when $Q$ is odd,
+and $g_n=1$ when $Q$ is even (then $P$ is odd and $U_n,V_n$ are odd). For $p\mid2D$, $p\mid U_{2n}$ iff
+$\tau_p\mid 2n$. Lucas sequences modulo a fixed integer prime to $Q$ are periodic; if $Q$ is even the
+dependence on $(U_n,V_n)\bmod4$ disappears. So $K_n$ depends on $n$ through finitely many periodic data.
+\end{proof}
+
+\subsection{The angular part}
+\begin{lemma}\label{lem:angle}
+$\frac1N\sum_{n\le N}A_n\to\int_0^1-\log|\sin\pi x|\,dx=\log 2$.
+\end{lemma}
+\begin{proof}
+Put $\eta=2\theta/\pi$, so $A_n=h(n\eta)$ with $h(x)=-\log|\sin\pi x|$. Since
+$e^{2i\theta}=\alpha/\beta$ is algebraic and not a root of unity, the linear form
+$\Lambda=b_1\log(\alpha/\beta)+b_2\log(-1)$ is nonzero for $(b_1,b_2)\ne0$, and the theorem of
+Baker--W\"ustholz (linear forms in two logarithms) gives $|\Lambda|\ge B^{-C}$, $B=\max(|b_1|,|b_2|,2)$,
+with $C$ depending on the line. Hence $\|n\eta\|\ge c\,n^{-C'}$: $\eta$ is irrational of finite type,
+so the discrepancy of $(n\eta)$ satisfies $D_N\ll N^{-\gamma}$ for some $\gamma>0$
+(Kuipers--Niederreiter, Ch.~2, Thm.~3.2). Let $h_T=\min(h,T)$ with $T=\frac\gamma2\log N$. By Koksma's
+inequality, $|\frac1N\sum h_T(n\eta)-\int h_T|\le 2T D_N\to0$, and $\int(h-h_T)\ll Te^{-T}\to0$.
+The $n\le N$ with $h(n\eta)>T$ satisfy $\|n\eta\|<e^{-T}$; since $\{x\in[0,1):\|x\|<e^{-T}\}$ is the union of two intervals, there are at most $N(2e^{-T}+2D_N)$ of them,
+each with $h(n\eta)\le C''\log N$. Their contribution to the mean is
+$\ll (N^{-\gamma/2}+N^{-\gamma})\log N\to0$.
+\end{proof}
+
+\subsection{The defect part}
+\begin{lemma}[Sanna {\cite[Thm.~1.5]{S}}, as restated in {\cite[Thm.~1.5]{MS}}]\label{lem:sanna}
+For every prime $p\nmid Q$ and $n\ge1$: $v_p(U_n)=v_p(n)+\varrho_p(n)$ if $\tau_p\mid n$ and $0$ otherwise,
+where $\varrho_p(n)=v_p(U_{\tau_p})$ for $p\nmid 2D$, $\varrho_p$ is constant for odd $p\mid D$, and
+$\varrho_2(n)$ depends only on the parity of $n$.
+\end{lemma}
+
+For $p\nmid Q$ put $f_p(n)=(v_p(U_{2n})-1)_+$, so that $\Delta(U_{2n})=\sum_p f_p(n)\log p$.
+
+\begin{lemma}\label{lem:mu}
+For each $p\nmid Q$ the mean $\mu_p=\lim\frac1N\sum_{n\le N}f_p(n)$ exists. For $p\nmid 2QD$,
+\[
+\mu_p=\frac{(r_p-1)+1/(p-1)}{\tau'_p}\quad\text{and}\quad \frac1N\sum_{n\le N}f_p(n)\le\mu_p\ \text{for all }N.
+\]
+\end{lemma}
+\begin{proof}
+For $p\nmid2QD$, $p\nmid\tau_p$ (as $\tau_p\mid p\pm1$), and $\tau_p\mid 2n$ iff $\tau'_p\mid n$. Writing
+$n=\tau'_pm$, Lemma~\ref{lem:sanna} gives $f_p(n)=r_p-1+v_p(m)$. Hence
+$\sum_{n\le N}f_p(n)=(r_p-1)\lfloor N/\tau'_p\rfloor+v_p(\lfloor N/\tau'_p\rfloor!)$, and
+Legendre's formula $v_p(M!)\le M/(p-1)$, with $v_p(M!)=M/(p-1)+O(\log M)$, gives both claims.
+For $p\mid2D$, $p\nmid Q$: if $\tau_p\mid2n$ then $p\mid U_{2n}$ by definition of $\tau_p$, so
+$v_p(U_{2n})\ge1$ and $f_p(n)=v_p(U_{2n})-1$. For odd $p\mid D$ one has $\tau_p=p$, and
+Lemma~\ref{lem:sanna} gives $f_p(n)=\mathbf 1_{p\mid n}\,(v_p(n)+\varrho_p-1)$ with $v_p(n)+\varrho_p\ge1$, hence
+$\mu_p=\sum_{t\ge1}p^{-\max(1,\,t+1-\varrho_p)}$ (so $\mu_p=1/(p(p-1))$ when $\varrho_p=0$, in particular for $p\ge5$).
+For $p=2$: if $Q$ is even then $2\nmid U_n$ and $\mu_2=0$; if $2\mid D$ then $P$ is even, $\tau_2=2$,
+$f_2(n)=v_2(n)+v_2(P)-1$ and $\mu_2=v_2(P)$; if $Q$ is odd and $2\nmid D$ then $\tau_2=3$,
+$f_2(n)=\mathbf 1_{3\mid n}\,(v_2(n)+v_2(U_6)-1)$ and $\mu_2=v_2(U_6)/3$.
+\end{proof}
+
+\begin{lemma}\label{lem:S0}
+$S_0<\infty$.
+\end{lemma}
+\begin{proof}
+Group the primes $p\nmid2QD$ by $m=\tau_p$; the values $m\le2$ involve finitely many primes (divisors of $U_1U_2=P$), so let $m\ge3$. Such a prime divides $U_m$ and $p\equiv\pm1\pmod m$, since
+$\tau_p\mid p-(D/p)$. As $|U_m|\le m|\alpha|^{m-1}$, at most $J_m\ll m/\log m$ primes have rank $m$, and the
+$i$-th smallest of them is $\ge im/2-1$. Since $\log x/x$ decreases for $x\ge3$,
+$\sum_{\tau_p=m}\frac{\log p}{p-1}\ll\frac1m\sum_{i\le J_m}\frac{\log(im)}{i}\ll\frac{(\log m)^2}{m}$.
+With $\tau'_p\ge\tau_p/2$, $S_0\ll\sum_m(\log m)^2/m^2<\infty$.
+\end{proof}
+
+\subsection{Proof of Theorem~\ref{thm:main}}
+\begin{proof}
+By Proposition~\ref{prop:dec}, $\frac1N\sum E_n=\frac1N\sum A_n+\frac1N\sum K_n+\frac1N\sum\Delta(U_{2n})$.
+The first two terms converge to $\log2$ and $\kappa$ (Lemmas~\ref{lem:angle}, \ref{lem:K}).
+For the third, every finite set of primes contributes a convergent mean (Lemma~\ref{lem:mu}), so for each $Y$,
+$\liminf_N\frac1N\sum_{n\le N}\Delta(U_{2n})\ge\sum_{p\le Y}\mu_p\log p$, and the $\liminf$ is at least
+$\Sigma:=\sum_p\mu_p\log p\in[0,\infty]$. If $\Sigma<\infty$, the uniform bound of Lemma~\ref{lem:mu}
+gives, for $Y>2|D|$ (all sums over $p$ run over $p\nmid Q$),
+$\limsup_N\frac1N\sum_{n\le N}\Delta(U_{2n})\le\sum_{p\le Y}\mu_p\log p+\sum_{p>Y}\mu_p\log p=\Sigma$. So the mean of $\Delta(U_{2n})$ tends to $\Sigma$ in both cases, and
+$\Sigma=\sum_{p\mid2D}\mu_p\log p+S_0+W$ by Lemma~\ref{lem:mu}. By Lemma~\ref{lem:S0} only $W$ can
+diverge.
+\end{proof}
+
+\subsection{Remarks}
+\begin{remark}[Real lines are not covered]\label{rem:real}
+Theorem~\ref{thm:main} and its proof assume $D<0$; the term $\log2$ comes from the circle (Lemma~\ref{lem:angle}).
+For $D>0$ the triple is ordered differently and $A_n$ is replaced by a term
+$\log\bigl|(1\pm(\beta/\alpha)^n)/(1\mp(\beta/\alpha)^n)\bigr|$ that tends to $0$ exponentially.
+We expect the same statement without the $\log2$, with Lemmas~\ref{lem:sanna}--\ref{lem:S0} unchanged,
+but the analogues of Proposition~\ref{prop:dec} and Lemma~\ref{lem:K} are not written out here.
+The pair $(3,2)$ ($U_n=2^n-1$) would be the Mersenne line, where $W$ is a series over the Wieferich
+primes; Laniewski (arXiv:2609.00039) treats $\limsup$ and individual triples there, not means.
+\end{remark}
+\begin{remark}[$W$ and non-Wieferich primes]\label{rem:nonwief}
+Let $\mathcal W$ be the set of Lucas--Wieferich primes of the line. Since $r_p-1\ge1$ on $\mathcal W$ and
+$\tau'_p\le\tau_p\le p+1$, we get $W\ge\sum_{p\in\mathcal W}\log p/(p+1)$. Hence $W<\infty$ implies
+$\sum_{p\in\mathcal W}\log p/p<\infty$: the Lucas--Wieferich primes then have relative density $0$ among the
+primes, and the line has infinitely many primes $p\nmid2QD$ with $r_p=1$. This consequence is not known
+unconditionally on any line; under $abc$ it is known (for $a^{p-1}-1$ see \cite{Si}; for Lucas sequences of
+either sign of $D$, \cite[Cor.~1.2]{R}). So $W<\infty$ is at least as hard as the infinitude of the
+non-Wieferich primes of the line. Under $abc$ one also has $\log\operatorname{sf}(U_n^*)=o(n)$
+\cite[Lemma~4.1]{R}, where $U_n^*=\prod_{p\nmid2QD,\,\tau_p=n}p^{v_p(U_n)}$ is the primitive part and
+$\operatorname{sf}(m)=\prod_{v_p(m)\ge2}p^{v_p(m)}$ the squarefull part; this does not control $W$.
+In the other direction, let $B(y)=\sum_{p\nmid2QD,\,\tau_p\le y}(r_p-1)\log p$. Then
+$\int_1^\infty B(t)\,t^{-2}\,dt\le W\le2\int_1^\infty B(t)\,t^{-2}\,dt$, so $W<\infty$ as soon as
+$B(y)\ll y/(\log y)^{1+\delta}$ for some $\delta>0$. Finally $\frac12T\le W\le2T$ with
+$T=\sum_n\log\operatorname{sf}(U_n^*)/n$, and the homogeneous cyclotomic values $|\Phi_n(\alpha,\beta)|$
+may replace $U_n^*$ in $T$ up to a finite constant coming from the primes of $2D$, by the valuations of
+$\Phi_n(\alpha,\beta)$ \cite[Theorems~14--15]{AMMR}.
+\end{remark}
+
+%=====================================================================
+\section{Hits on a fixed line}\label{sec:hits}
+The decomposition of Section~\ref{sec:line} also describes individual triples. The next proposition
+is the analogue, for imaginary lines, of the exact defect law and of the necessity of infinitely many
+Wieferich primes on the Mersenne line \cite[Thms.~6.3 and~6.46]{L}; there the role of $w_m$ is played
+by the intrinsic Wieferich contribution $\Omega_m$, and there is no angular term. We call $T_n$ a \emph{hit} of quality above $q_0$ when $q_n>q_0$.
+
+\begin{proposition}\label{prop:hit}
+Fix a line as above and $q_0>1$. For $n$ large enough, if $q_n>q_0$ there is an LW prime $p$ with
+\[
+\tau'_p\mid n,\qquad p+1\ \ge\ \tau'_p\ \gg_{P,Q,q_0}\ n/d(n),
+\]
+where $d(n)$ is the number of divisors of $n$. If $W<\infty$, then $q_n\to1$.
+\end{proposition}
+\begin{proof}
+By Proposition~\ref{prop:dec}, $E_n=A_n+\Delta(U_{2n})+K_n$ with $A_n=-\log|\sin 2n\theta|$
+($\alpha=\sqrt Q e^{i\theta}$) and $K_n$ periodic, hence bounded. The Baker--W\"ustholz bound
+\cite{BW} used in Lemma~\ref{lem:angle} gives $\|n\cdot 2\theta/\pi\|\gg n^{-C}$, hence
+$0\le A_n\ll_{P,Q}\log(2n)$. Write $\Delta(U_{2n})=\sum_p f_p(n)\log p$ with
+$f_p(n)=(v_p(U_{2n})-1)_+$. For $p\nmid 2QD$, Sanna's theorem \cite{S,MS} gives
+$f_p(n)=\mathbf 1_{\tau'_p\mid n}\,(r_p-1+v_p(n))$ (as in Lemma~\ref{lem:mu}, using $p\nmid\tau_p$);
+the terms $v_p(n)\log p$ add up to at most $\log n$. For the finitely many $p\mid 2D$,
+$f_p(n)\le v_p(n)+O_{P,Q}(1)$ by the same theorem, and primes of $Q$ do not divide $U_{2n}$. Hence
+\[
+E_n=\sum_{m\mid n}w_m+O_{P,Q}(\log 2n),\qquad 0\le w_m\le\log|U_{2m}|\le m\log Q+\log 2,
+\]
+the upper bound because every $p$ with $\tau'_p=m$ divides $U_{2m}$ to the power at least $r_p$, and
+$|U_{2m}|\le 2Q^m/\sqrt{|D|}$. Since $g_n\mid 4$, $\log c_n=n\log Q+O(1)$. If $q_n>q_0$ then
+$E_n>(1-1/q_0)\log c_n$, so one of the $d(n)$ terms satisfies $w_m\gg n/d(n)$, hence
+$m\gg n/d(n)$; $w_m>0$ gives an LW prime with $\tau'_p=m\mid n$, and $\tau'_p\le\tau_p\le p+1$.
+If $W<\infty$, then $\frac1n\sum_{m\mid n}w_m=\sum_{m\mid n}\frac{w_m}{m}\cdot\frac mn\to0$ by
+dominated convergence (each term is at most $w_m/m$ and tends to $0$ for fixed $m$). Thus $E_n=o(n)$
+and $q_n\to1$.
+\end{proof}
+
+\begin{remark}
+Since $d(n)=n^{o(1)}$, a fixed finite set of primes cannot produce infinitely many hits with
+$q_n>q_0$ on one line, whether or not $W$ converges. The proposition gives a necessary condition only:
+it predicts neither the existence of such hits nor a threshold.
+\end{remark}
+
+%=====================================================================
+\section{The mean of the truncated weight over lines}\label{sec:lines}
+We now let the line vary. Let
+\[
+B_X=\{(P,Q)\in\Z_{>0}^2:\ 1<Q\le X,\ P^2<4Q,\ \gcd(P,Q)=1\},\]
+\[W_Y(P,Q)=\sum_{\substack{p\le Y\\ p\nmid 2QD}}\frac{(r_p-1)\log p}{\tau'_p}.
+\]
+Every line of $B_X$ satisfies the hypotheses of Section~\ref{sec:setting} (the degenerate pair $(1,1)$ is excluded by
+$Q>1$). For an odd prime $p$ call a class $(a,b)\in\F_p^2$ \emph{admissible} if $b(a^2-4b)\ne0$, let
+$\mathcal A_p$ be the set of admissible classes, and for $(a,b)\in\mathcal A_p$ let $\tau'_p(a,b)$ be the
+value of $\tau'_p$ on any line in that class. Put
+$h(n)=\sum_{d\mid n}\varphi(d)\gcd(2,d)/d$.
+
+\begin{theorem}\label{thm:A}
+For every fixed $0<\delta<3/2$, with $Y=X^{3/2-\delta}$,
+\begin{align*}
+\lim_{X\to\infty}\frac1{|B_X|}\sum_{(P,Q)\in B_X}W_Y(P,Q)=C_L&:=
+\sum_{p>2}\frac{\log p}{(p-1)(p^2-1)}\sum_{(a,b)\in\mathcal A_p}\frac1{\tau'_p(a,b)}\\
+&=\sum_{p>2}\frac{\log p\,\bigl[h(p-1)+h(p+1)-2\bigr]}{2(p^2-1)}<\infty .
+\end{align*}
+Numerically $C_L=0.87973\ldots$. In particular, for $T>0$ the proportion of lines of $B_X$ with
+$W_Y>T$ is at most $(C_L+o(1))/T$. No hypothesis of $abc$ type is used.
+\end{theorem}
+
+The implied constants and the $o(1)$ below depend on $\delta$ (through the integer $k$ of
+Lemma~\ref{lem:products}); the statement is for fixed $\delta$ and is not uniform as $\delta\to0$.
+
+\subsection{Local computation}
+\begin{lemma}\label{lem:local}
+Let $p$ be an odd prime and $(a,b)\in\mathcal A_p$.
+\begin{enumerate}
+\item On lines in the class $(a,b)$, $\tau_p$ depends only on $(a,b)$, $\tau_p\ge2$, and $\tau_p=2$
+iff $a=0$; then $r_p=v_p(P)$.
+\item For $j\ge1$, among the $p^{2(j-1)}$ classes modulo $p^j$ above $(a,b)$, exactly $p^{j-1}$
+satisfy $r_p\ge j$ (a condition that depends only on $(P,Q)\bmod p^j$).
+\item $\displaystyle\sum_{(a,b)\in\mathcal A_p}\frac1{\tau'_p(a,b)}=\frac{p-1}2\bigl[h(p-1)+h(p+1)-2\bigr]$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(1) $p\mid U_n$ iff $\gamma^n\equiv1$, where $\gamma$ is read in $\F_{p^2}$; this depends only on
+$(a,b)$. $\gamma\ne1$ as $a^2\ne4b$, and $\gamma=-1$ iff $\alpha+\beta\equiv0$ iff $a=0$; then
+$U_2=P$.
+
+(2) Fix $Q$ modulo $p^j$ above $b$; $\tau=\tau_p$ is fixed, and $F(P)=U_\tau(P,Q)\in\Z[P]$.
+Differentiating Binet's formula gives the exact identity $(P^2-4Q)\,\partial_PU_\tau=\tau V_\tau-PU_\tau$.
+At a root of $F$ modulo $p$, $\alpha^\tau\equiv\beta^\tau$, so $V_\tau\equiv2\alpha^\tau\not\equiv0$;
+as $p\nmid\tau$ and $p\nmid D$, $F'(a)\not\equiv0$. By Hensel's lemma there is a unique
+$\hat P\in\Z_p$ above $a$ with $F(\hat P)=0$, and $v_p(F(P))=v_p(P-\hat P)$ for $P\equiv a$. So for
+each of the $p^{j-1}$ values of $Q$ exactly one $P$ modulo $p^j$ above $a$ has $r_p\ge j$.
+(For $a=0$ this is just $F(P)=P$.) This count is also Riasat's \cite[Thm.~1.3, Cor.~5.1]{R}.
+
+(3) Admissible classes correspond to unordered pairs $\{\alpha,\beta\}$ of distinct units of
+$\F_{p^2}$ that are either both in $\F_p^\times$ or conjugate. In the split case the ordered pairs
+$(\alpha,\beta)$, $\alpha\ne\beta\in\F_p^\times$, map onto $\gamma\in\F_p^\times\setminus\{1\}$ with
+fibres of size $p-1$; in the inert case $\alpha\in\F_{p^2}\setminus\F_p$ maps onto
+$\gamma=\alpha^{1-p}$, an element $\ne1$ of the norm-one group of order $p+1$, with fibres of size
+$p-1$. Each class is counted twice, and $\tau_p=\operatorname{ord}\gamma$. Since the cyclic group of
+order $n$ has $\varphi(d)$ elements of order $d$, and $1/\tau'=\gcd(2,d)/d$ for order $d$, the sum is
+$\frac{p-1}2[(h(p-1)-1)+(h(p+1)-1)]$.
+\end{proof}
+
+The second expression for $C_L$ follows from (3). As $h(n)\le 2d(n)$, the series converges. The
+classes with $a=0$ ($p\mid P$, $\tau'=1$) contribute $\sum_{p>2}\log p/(p^2-1)=0.3389\ldots$
+to $C_L$.
+
+\subsection{Formal verification of the local count}\label{sec:lean}
+The exact lift count entering $C_L$ is Lemma~\ref{lem:local}(2), which is known
+\cite[Cor.~5.1]{R}. We nevertheless checked it formally,
+in Lean~4 \cite{Lean} with Mathlib \cite{Mathlib}. The file
+\texttt{lean/AtlasLean/LucasWieferich.lean} of the repository defines $U_n(P,Q)$ over an arbitrary
+commutative ring by the recurrence, the predicate \texttt{IsRank} (``$\tau$ is the least positive
+index with $U_\tau=0$'' in $\Z/p$), and proves, for an odd prime $p$, a class $(P_0,Q_0)\in(\Z/p)^2$
+with $Q_0\ne0$ and $P_0^2-4Q_0\ne0$, and its rank $\tau$:
+\begin{itemize}
+\item \texttt{lucas\_wieferich\_count}: exactly $p$ of the $p^2$ pairs $(P,Q)\in(\Z/p^2)^2$ above
+$(P_0,Q_0)$ satisfy $U_\tau(P,Q)=0$;
+\item \texttt{lucas\_wieferich\_count\_pow}: for every $j\ge0$, exactly $p^{j}$ of the $p^{2j}$ pairs
+$(P,Q)\in(\Z/p^{j+1})^2$ above $(P_0,Q_0)$ satisfy $U_\tau(P,Q)=0$;
+\item auxiliary statements: existence of the rank (\texttt{rank\_exists}), $p\nmid\tau$
+(\texttt{not\_dvd\_rank}), non-vanishing of $\partial_PU_\tau$ modulo $p$ (\texttt{dU\_ne\_zero}), the
+number of all lifts (\texttt{card\_all\_lifts}, \texttt{card\_all\_lifts\_pow}), and the bridge
+$N\mid U_n(P,Q)$ in $\Z$ if and only if $U_n(P,Q)=0$ in $\Z/N$ (\texttt{dvd\_U\_iff}).
+\end{itemize}
+With $j+1$ in place of $j$, the second statement is Lemma~\ref{lem:local}(2). The development
+contains no \texttt{sorry} and uses only the three standard axioms of Lean (\texttt{propext},
+\texttt{Classical.choice}, \texttt{Quot.sound}); it compiles with the toolchain
+\texttt{leanprover/lean4:v4.37.0-rc2} and Mathlib at commit \texttt{f1d23bf8}.
+
+The formal proof does not follow the proof above line by line. It differentiates in $P$ alone, through
+the polynomial identity $D\,\partial_PU_n=2n\,U_{n+1}-(n+1)P\,U_n$ combined with the Cassini identity;
+it obtains $p\nmid\tau$ from the Frobenius identity
+$D\,U_{pm}=D^{(p+1)/2}U_m^{\,p}$ in $\F_p[x]/(x^2-Px+Q)$; and it replaces Hensel's lemma by a direct
+argument in a finite ring (uniqueness by a Taylor expansion, existence by counting). This local
+formalization does \emph{not} cover the cases $p\mid D$ and $p=2$, the corollary
+$\mathbb E[r_p-1]=1/(p-1)$, or Sanna's valuation formula. Section~\ref{sec:lean2} describes the
+separate formalization of the integer version of Lemma~\ref{lem:products}. No other statement of
+this article is formalized.
+
+\begin{lemma}\label{lem:equi}
+$|B_X|=\frac{4}{3\zeta(2)}X^{3/2}+O(X\log X)$. For a fixed prime $p$, $j\ge1$ and a class
+$c\in(\Z/p^j)^2$ with $c\not\equiv(0,0)\bmod p$,
+\[
+\#\{(P,Q)\in B_X:(P,Q)\equiv c\bmod p^j\}=\frac{|B_X|}{p^{2(j-1)}(p^2-1)}+O_{p,j}(X\log X).
+\]
+\end{lemma}
+\begin{proof}
+The region $\{0<Q\le X,\ 0<P<2\sqrt Q\}$ has area $\frac43X^{3/2}$. Remove the condition
+$\gcd(P,Q)=1$ by M\"obius inversion over $h=\gcd(P,Q)\le2\sqrt X$. Since $c\not\equiv0\bmod p$, only
+$p\nmid h$ contribute, and then $(hP',hQ')\equiv c$ is one class for $(P',Q')$ modulo $p^j$. Summing
+over the monotone vertical sections of the scaled region, the number of such $(P',Q')$ is
+$\frac{4X^{3/2}}{3h^2p^{2j}}+O(X/(hp^j)+1)$. The error terms sum to $O(X\log X)$, and completing
+$\sum_{p\nmid h}\mu(h)h^{-2}=\zeta(2)^{-1}(1-p^{-2})^{-1}$ costs $O(X)$.
+\end{proof}
+
+Combining both lemmas, for fixed $p>2$ and $j\ge2$,
+\begin{equation}\label{eq:layer}
+\frac{1}{|B_X|}\sum_{\substack{(P,Q)\in B_X\\ p\nmid QD,\ r_p\ge j}}\frac{1}{\tau'_p}
+\ \longrightarrow\ \frac{p^{1-j}}{p^2-1}\sum_{\mathcal A_p}\frac1{\tau'_p},
+\end{equation}
+and summing $\log p$ times the right side over $j\ge2$ gives the $p$-term of $C_L$. It remains to
+justify the exchange of limits.
+
+\subsection{Counting high valuations}
+\begin{lemma}\label{lem:root}
+Let $p\nmid 2PQD$, $j\ge1$, and fix a labelling $(\alpha,\beta)$, so that $\gamma$ is a unit of the
+unramified extension $\Z_{p^2}$. Let $\xi$ be the Teichm\"uller lift of $\gamma\bmod p$, a root of unity
+of order $\tau_p\ge3$. Then $r_p\ge j$ iff $\gamma\equiv\xi\bmod p^j$, and in that case
+\[
+P^2/Q\equiv c_\xi:=2+\xi+\xi^{-1}\pmod{p^j},\qquad c_\xi\in\Z_p^\times .
+\]
+\end{lemma}
+\begin{proof}
+$U_\tau=\beta^{\tau-1}(\gamma^\tau-1)/(\gamma-1)$ and $\gamma-1=(\alpha-\beta)/\beta$ is a unit, so
+$r_p=v_p(\gamma^\tau-1)$. Write $\gamma=\xi u$ with $u\equiv1\bmod p$. Then $\xi^\tau=1$ and, since
+$p\nmid\tau$ and $u\mapsto u^\tau$ is a bijection of $1+p^i\Z_{p^2}$ onto itself for every $i\ge1$,
+$\gamma^\tau\equiv1\bmod p^j$ iff $u\equiv1\bmod p^j$. Next $P^2/Q=(\alpha+\beta)^2/(\alpha\beta)
+=2+\gamma+\gamma^{-1}$. Frobenius sends $\xi$ to $\xi^p\in\{\xi,\xi^{-1}\}$ (as $\tau\mid p\pm1$), so
+$c_\xi$ is Frobenius-invariant and lies in $\Z_p$; it is a unit because
+$c_\xi\equiv P^2/Q\bmod p$ and $p\nmid PQ$.
+\end{proof}
+
+\begin{lemma}\label{lem:bounds}
+Let $p>2$, $j\ge1$, and $D^*_p=d(p-1)+d(p+1)$. For each root of unity $\xi$ as above, the number of
+lines of $B_X$ with $p\nmid PQD$ and $\gamma\equiv\xi\bmod p^j$ (for some labelling) is
+\begin{equation}\label{eq:one}
+N_\xi\le\min\Bigl\{2\sqrt X\Bigl(1+\frac X{p^j}\Bigr),\ 1+\frac{4X^2}{p^j}\Bigr\},
+\end{equation}
+and
+\begin{equation}\label{eq:two}
+\sum_\xi\frac1{\tau'(\xi)}\le2\sum_{m\mid p-1}\frac{\varphi(m)}m+2\sum_{m\mid p+1}\frac{\varphi(m)}m\le2D^*_p ,
+\end{equation}
+the sum running over the roots of unity of order $\ge3$ in $\mu_{p-1}\cup\mu_{p+1}\subset\Z_{p^2}^\times$.
+Consequently
+\[
+S_j(p):=\sum_{\substack{(P,Q)\in B_X\\ p\nmid PQD,\ r_p\ge j}}\frac1{\tau'_p}\le2D^*_p\max_\xi N_\xi,
+\qquad
+\#\{(P,Q)\in B_X: p\nmid PQD,\ r_p\ge j\}\le2(p+1)\max_\xi N_\xi .
+\]
+\end{lemma}
+\begin{proof}
+By Lemma~\ref{lem:root}, $P^2\equiv c_\xi Q\bmod p^j$ with $c_\xi$ a unit. Given $P<2\sqrt X$, this fixes
+$Q$ modulo $p^j$, so there are at most $1+X/p^j$ values of $Q\le X$. Alternatively, the fractions
+$P^2/Q\in(0,4)$ of distinct lines are distinct and reduced. For two lines in the count,
+$P^2Q'\equiv c_\xi QQ'\equiv P'^2Q\bmod p^j$, so $P^2Q'-P'^2Q$ is a nonzero multiple of $p^j$ and the
+fractions are at distance at least $p^j/X^2$; at most $1+4X^2/p^j$ fit in $(0,4)$. For
+\eqref{eq:two}, a root of order $m$ has $1/\tau'=\gcd(2,m)/m\le2/m$, and $\mu_{p\pm1}$ has
+$\varphi(m)$ elements of order $m$. Each line is counted once with its own $\xi$, whose order is
+$\tau_p$. (Counting $\xi$ and $\xi^{-1}$ separately would only lose a factor $2$.)
+\end{proof}
+
+\begin{lemma}[individual bound]\label{lem:indiv}
+For every line of $B_X$ and every $p\nmid 2QD$, $(r_p-1)\log p/\tau'_p\le\log X+\log2$.
+\end{lemma}
+\begin{proof}
+$U_{\tau_p}\ne0$ (Section~\ref{sec:setting}) and $|U_n|=|\alpha^n-\beta^n|/\sqrt{|D|}\le2Q^{n/2}\le2X^{n/2}$, so
+$r_p\log p\le\log2+\frac{\tau_p}2\log X$; divide by $\tau'_p\ge\tau_p/2\ge1$.
+\end{proof}
+
+\subsection{The product lemma}
+\begin{lemma}\label{lem:products}
+Fix an integer $k\ge1$ and put $K=5(k+1)4^k$. Uniformly for primes $p>X^{1/4}$,
+\[
+\#\{(P,Q)\in B_X:\ p\nmid 2QD,\ r_p\ge K\}\ \ll_k\ p^{1/k}X^{o(1)} .
+\]
+\end{lemma}
+\begin{proof}
+A line with $p\mid P$ has $r_p=v_p(P)$ and $p^K\le P<2\sqrt X$, impossible; so $p\nmid PQD$. Fix
+$\varepsilon\in\{\pm1\}$ and let $\mathcal L$ be the set of the $M$ lines counted with
+$\left(\frac Dp\right)=\varepsilon$, with a labelling $(\alpha_i,\beta_i)$ fixed for each
+$i\in\mathcal L$. Let $K_i=\Q(\sqrt{D_i})$ and let $L$ be the compositum of the $K_i$; it is Galois over
+$\Q$ with group $(\Z/2)^s$, and unramified at $p$ since $p\nmid D_i$.
+
+\emph{Residues.} Fix a prime $\fP$ of $L$ above $p$. The completion $L_\fP$ is unramified over
+$\Q_p$, so $\fP^K\cap\Z_p=p^K\Z_p$ and $v_\fP$ restricted to $\Q_p$ is $v_p$; its residue field
+lies in $\F_{p^2}$ because the decomposition group is cyclic in $(\Z/2)^s$. Each $\gamma_i$ is a unit at
+$\fP$, and by Lemma~\ref{lem:root}, $\gamma_i\equiv\xi_i\bmod p^K$ with $\xi_i^{p-\varepsilon}=1$, so
+$\gamma_i^{p-\varepsilon}\equiv1\bmod\fP^K$. The polynomial $x^{p-\varepsilon}-1$ has at most
+$p-\varepsilon$ roots in the residue field, all simple (its derivative $(p-\varepsilon)x^{p-\varepsilon-1}$
+is invertible at units), so by Hensel each lifts to a unique root modulo $\fP^K$, and every solution
+modulo $\fP^K$ is one of these lifts. Hence every product $w$ of $\gamma_i$'s takes at most $p+1$
+values modulo $\fP^K$. The degree of $L$ plays no role.
+
+\emph{Separation.} Let $w=\prod_{i\in S}\gamma_i$ and $w'=\prod_{j\in S'}\gamma_j$ with
+$|S|=|S'|=k$ and $w\equiv w'\bmod\fP^K$. Put
+$A=\prod_{i\in S}\alpha_i\prod_{j\in S'}\beta_j-\prod_{j\in S'}\alpha_j\prod_{i\in S}\beta_i$, an algebraic
+integer of the compositum $F$ of the at most $2k$ fields $K_i$ ($i\in S\cup S'$), so $[F:\Q]\le4^k$.
+Since the $\beta$'s are units at $\fP$, $w\equiv w'\bmod \fP^K$ is equivalent to $A\in\fP^K$. As $p$ is
+unramified in $F$, $A\in\fP_F^K$ with $\fP_F=\fP\cap O_F$, so if $A\ne0$ then
+$p^K\mid\Nm(\fP_F)^K\mid\Nm_{F/\Q}(A)$. Every conjugate of $A$ has modulus at most $2X^k$
+(as $|\alpha_i|=|\beta_i|=\sqrt{Q_i}\le\sqrt X$), so $|\Nm_{F/\Q}(A)|\le(2X^k)^{4^k}$. But
+$p^K>X^{5(k+1)4^{k-1}}$ and $X^{5(k+1)4^{k-1}}>(2X^k)^{4^k}$ amounts to $(k+5)\log X>4\log2$, true
+for $X\ge2$. Hence $A=0$ and $w=w'$: distinct products have distinct residues, so there are at most
+$p+1$ distinct products of $k$ factors.
+
+\emph{Avoiding cancellations.} For each prime $\ell\le X$, $\ell\ne p$, choose independently a
+place $\fl$ of $L$ above $\ell$, uniformly at random, and let $v_\fl$ be its normalized valuation on
+$L$ and $e_\ell=e(\fl\mid\ell)$. If $\ell\mid Q_i$, then $T^2-P_iT+Q_i\equiv T(T-P_i)\bmod\ell$ with
+$P_i\not\equiv0$, and $\ell\nmid D_i$ (for $\ell=2$: $P_i$ odd, $Q_i$ even, so $D_i\equiv1\bmod8$).
+Hence $\ell$ splits in $K_i$ as $\fl_i'\fl_i''$, and since $\alpha_i+\beta_i=P_i$ and
+$\alpha_i\beta_i=Q_i$ are coprime, the ideals $(\alpha_i)$ and $(\beta_i)$ are coprime: one of
+$\fl_i',\fl_i''$ divides $\alpha_i$ exactly $v_\ell(Q_i)$ times and not $\beta_i$, the other the reverse.
+Restriction $\Gal(L/\Q)\to\Gal(K_i/\Q)$ is onto and the action on places above $\ell$ is transitive,
+so $\fl\cap K_i$ is each of the two places with probability $1/2$, and
+$v_\fl(\gamma_i)=\pm e_\ell v_\ell(Q_i)$ accordingly. If $\ell\nmid Q_i$ then $v_\fl(\gamma_i)=0$.
+Keep line $i$ if for every $\ell\mid Q_i$ the place $\fl\cap K_i$ divides $\alpha_i$. Choices at different
+$\ell$ are independent, so line $i$ is kept with probability $2^{-\omega(Q_i)}\ge X^{-o(1)}$. Events for
+different lines are not independent, but by linearity of expectation the expected number of kept lines
+is $\sum_i2^{-\omega(Q_i)}\ge MX^{-o(1)}$, so some choice of places keeps $M'\ge MX^{-o(1)}$ lines. We
+fix it. For kept lines, $v_\fl(\gamma_i)=e_\ell v_\ell(Q_i)\ge0$ for every $\ell$. No condition is
+imposed at $p$.
+
+\emph{Counting representations.} Let $w=\prod_{i\in S}\gamma_i$ with $S$ a set of $k$ kept lines.
+Then $v_\fl(w)=e_\ell v_\ell(N)$ with $N=\prod_{i\in S}Q_i\le X^k$, so $w$ determines $N$. Let
+$\sigma\in\Gal(L/\Q)$ with $\sigma(w)=w$. Each $\sigma(\gamma_j)$ is $\gamma_j$ or $\gamma_j^{-1}$, so
+$v_\fl(\sigma\gamma_j)\le v_\fl(\gamma_j)$ for all $j\in S$ and all $\ell$; if $\sigma$ inverted some
+$\gamma_i$, then for $\ell\mid Q_i$ (which exists since $Q_i>1$) the inequality would be strict for
+$j=i$, so $v_\fl(\sigma w)<v_\fl(w)$, a contradiction. Hence the stabilizer of $w$ fixes every $K_i$,
+$i\in S$, and by Galois theory $\Q(w)$ is exactly the compositum of these $K_i$. Its Galois group is an
+$\F_2$-vector space of dimension at most $k$, so it has at most $2^k-1$ quadratic subfields; this
+leaves at most $(2^k-1)^k\le2^{k^2}$ choices for the ordered fields. There are at most $d_k(N)$
+ordered factorizations $N=Q_1\cdots Q_k$. Given $K_i$ and $Q_i$, the ideal $(\alpha_i)$ of $O_{K_i}$ is
+$\prod_{\ell\mid Q_i}(\fl\cap K_i)^{v_\ell(Q_i)}$, so $\alpha_i$ is determined up to one of at most six
+units of the imaginary quadratic field $K_i$, and then $P_i=\alpha_i+\bar\alpha_i$. Hence $w$ has at
+most $2^{k^2}6^kd_k(N)$ representations, and $d_k(N)\ll_{k,\varepsilon}N^{\varepsilon}$ (from
+$d_k(\ell^a)=\binom{a+k-1}{k-1}$), which is $X^{o(1)}$. Therefore
+$\binom{M'}{k}\le(p+1)X^{o(1)}$, so $M'\ll_kp^{1/k}X^{o(1)}$ and $M\ll_kp^{1/k}X^{o(1)}$. Add the two
+values of $\varepsilon$.
+\end{proof}
+
+The idea of counting products has a precedent for rational Fermat quotients (Shparlinski
+\cite{Sh}); here the factors live in different quadratic fields.
+
+
+\subsection{Formal status of Lemma~\ref{lem:products}}\label{sec:lean2}
+Lemma~\ref{lem:products} is the one new and delicate argument of this article. A Lean~4
+statement of it, for integer $X$, is checked with Mathlib, with no \texttt{sorry} and the three
+standard axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}).
+
+\emph{What is certified} (\texttt{Atlas.Paper57.uniform}). For all integers $k,s\ge1$ there is an
+integer $M\ge1$ such that, for every integer $X\ge2$ and every prime $p$ with $X<p^4$,
+\[
+N^{ks}\le M\,X^{k}\,p^{s},\qquad
+N=\#\{(P,Q)\in B_X:\ p\nmid 2QD,\ v_p(U_{\tau_p})\ge 5(k+1)4^k\}.
+\]
+The constant $M$ is chosen before $X$ and $p$. Taking the $ks$-th root gives
+$N\le M^{1/ks}\,p^{1/k}X^{1/s}$, that is $N\ll_{k,\varepsilon}p^{1/k}X^{\varepsilon}$ for
+$s\ge1/\varepsilon$, which is how the bound $p^{1/k}X^{o(1)}$ of Lemma~\ref{lem:products} is used in
+Section~\ref{sec:proofA}. In the Lean statement the set is defined as in this article
+(\texttt{paperSet}): $P\ge1$, $1<Q\le X$, $P^2<4Q$, $\gcd(P,Q)=1$, $p\ne2$, $p\nmid Q$, $p\nmid D$; it
+is built as a filter of the box $1\le P\le4X$, $2\le Q\le X$, and \texttt{mem\_paperSet} proves that
+the box loses no line. The rank $\tau_p$ is the first index $n>0$ with $p\mid U_n$; it exists and is
+unique (\texttt{first\_unique}). The valuation is Mathlib's \texttt{padicValInt}, and
+$v_p(U_{\tau_p})\ge K$ is equivalent to $p^K\mid U_{\tau_p}$ because $U_n\ne0$ for $n\ge1$ when
+$\gcd(P,Q)=1$ and $Q>1$ (\texttt{val\_iff}).
+
+\emph{What is not certified.} The statement for real $X$ (replace $X$ by $\lfloor X\rfloor$, which
+keeps the same lines), and the reading of $X^{o(1)}$ as ``$X^{\varepsilon}$ for every
+$\varepsilon>0$, with a constant depending on $k$ and $\varepsilon$''. The constant $M$ is explicit
+but very poor (doubly exponential in $k$): Lean bounds the number of quadratic subfields of
+$\Q(w)$ by $2^{2^k}$, where the proof above has $2^k-1$; this does not change the lemma.
+
+\emph{How it is checked.} The repository runs a public workflow
+(\texttt{.github/workflows/lean-proof.yml}) on pull requests and on pushes to the main branch: it compiles the Lean files with the
+pinned versions of Lean and Mathlib, checks that the theorems above depend on the three standard
+axioms only, checks that a deliberately added axiom is rejected, and replays the compiled proofs in
+the Lean kernel inside a sandbox (\texttt{lake check}). The module \texttt{Paper57.lean}, which states
+the lemma in the terms of this article, and the workflow were proposed by an external reviewer of
+the formalization and are kept separate from the proof files.
+
+\emph{Intermediate statement} (\texttt{lemma\_5\_7\_rank}, files \texttt{ProductLemma.lean},
+\texttt{LucasRank.lean}, \texttt{ProductLemmaFinal.lean}). Let $p$ be an odd prime, $k,m\ge1$ and
+$2\le X<p^4$. Let $T$ be any finite set of pairs of integers $(P,Q)$ with $P^2-4Q<0$,
+$\gcd(P,Q)=1$, $2\le Q\le X$, $p\nmid QD$, and $p^{K}\mid U_{\tau_p}(P,Q)$ with $K=5(k+1)4^k$. Then
+\[
+|T|^{km}\le 2^{km}\,\bigl(m^{m2^m}\bigr)^{2k}\bigl(2^k(k^k+k!)\bigr)^m\bigl(6\cdot2^{2^k}\bigr)^{mk}\,
+X^{k(k+1)}\,(p+1)^m .
+\]
+No field is assumed: Lean builds the splitting field $L$ of $\prod(x^2-Px+Q)$, an integral root of
+each factor, a maximal ideal above $p$, and proves that $L$ is Galois, that each $\Q(\alpha_i)$ has
+no real place, and that $|\sigma\alpha_i|=\sqrt{Q_i}\le\sqrt X$ for every embedding $\sigma$. The two
+classes $\varepsilon=\bigl(\frac Dp\bigr)=\pm1$ are treated separately with $n=p-\varepsilon$, as in
+the proof, whence the factor $2^{km}$. The proof is the one written above, with the variants listed
+below.
+
+\emph{Building blocks.}
+\begin{itemize}
+\item \emph{Residues} (\texttt{root\_unique}, \texttt{ncard\_roots\_le},
+\texttt{isUnit\_mk\_pow\_of\_notMem}). Let $R$ be a commutative ring and $\pi:R\to k$ a ring
+homomorphism to a field such that every $x$ with $\pi(x)\ne0$ is a unit, and let $n$ be nonzero in
+$k$. Two solutions of $x^n=1$ in $R$ with the same image in $k$ are equal. The hypothesis holds for
+$R=O/\fP^K\to O/\fP$ with $\fP$ maximal.
+\item \emph{Separation} (\texttt{eq\_zero\_of\_mem\_of\_degree\_le}). Let $F$ be a number field,
+$J$ an ideal of $O_F$ whose rational integers are all multiples of $N$, and $A\in J$ of degree at
+most $d$ over $\Q$. If every complex conjugate of $A$ has modulus at most $B$, with $B\ge1$ and
+$B^d<N$, then $A=0$. Only the degree of $A$ enters, not that of $F$; this matters, since the
+compositum of all the lines has unbounded degree. (A first version,
+\texttt{eq\_zero\_of\_mem\_pow\_of\_conj\_le}, uses $[F:\Q]$ and needs no hypothesis on $J\cap\Z$.)
+\item \emph{Sizes} (\texttt{size\_ineq}). If $X\ge2$ and $p^4>X$, then
+$(2X^k)^{4^k}<p^{5(k+1)4^k}$.
+\item \emph{Choice of places} (\texttt{exists\_choice\_card\_ge}). If $\Omega$ is a finite nonempty
+set of choices and $E_i\subset\Omega$ is the set of choices that keep line $i$, some choice keeps
+at least $\sum_i|E_i|/|\Omega|$ lines.
+\item \emph{Counting of representations} (\texttt{inverted\_set\_empty}). Let $\gamma_j$ ($j\in S$)
+be elements of a commutative group and $v_\ell$ homomorphisms to an ordered group with
+$v_\ell(\gamma_j)\ge0$ for all $\ell,j$ and, for each $j$, some $v_\ell(\gamma_j)>0$. If inverting
+the factors indexed by $T\subset S$ does not change $\prod_{j\in S}\gamma_j$, then $T=\emptyset$.
+\end{itemize}
+
+\emph{Skeleton} (\texttt{choose\_le\_of\_lines}). Let $F$ be a number field, $\fP$ a maximal ideal
+of $O_F$, $K\ge1$, and $n$ a positive integer whose image does not belong to $\fP$. Let $\alpha_i,\beta_i\in O_F$ for $i$ in a
+finite set $\mathcal L$ of size $M$, with $\beta_i\notin\fP$ and
+$\alpha_i^n\equiv\beta_i^n\bmod\fP^K$. Assume that the rational integers of $\fP^K$ are multiples
+of $N$; that all conjugates of the $\alpha_i,\beta_i$ have modulus at most $c$, with $c\ge1$; that
+for all $k$-subsets $S,S'$ the cross difference
+$\prod_S\alpha\prod_{S'}\beta-\prod_{S'}\alpha\prod_S\beta$ has degree at most $d$ over $\Q$; that
+$(2c^{2k})^d<N$; and that for each $S$ at most $r$ subsets $S'$ give the same product
+$\prod_S\alpha_i/\beta_i$. Then $\binom Mk\le r\,n$. In the proof of Lemma~\ref{lem:products},
+$n=p-\varepsilon$, $N=p^K$, $c=\sqrt X$, $d=4^k$ and $r=2^{k^2}6^k\max d_k$.
+
+\emph{Skeleton on Lucas lines} (\texttt{choose\_le\_of\_lucas\_lines}). Two of these hypotheses
+are then proved for Lucas data. If $\alpha_i+\beta_i=P_i$, $\alpha_i\beta_i=Q_i$ and
+$p^K\mid U_n(P_i,Q_i)$, then $\alpha_i^n\equiv\beta_i^n\bmod\fP^K$ for $\fP\ni p$
+(\texttt{pow\_sub\_pow\_mem\_of\_dvd\_U}, with the sequence $U_n$ of Section~\ref{sec:lean}). If each
+pair $\alpha_i,\beta_i$ lies in a subfield of degree at most $2$, every cross difference has degree
+at most $4^k$ (\texttt{finrank\_sup\_le\_two\_pow}, \texttt{natDegree\_minpoly\_le\_of\_mem}). The
+resulting statement has $N=p^K$, $d=4^k$, and keeps two hypotheses: the rational integers of
+$\fP^K$ are multiples of $p^K$, and each product has at most $r$ representations. The first one is
+then reduced to $p\nmid\disc F$.
+
+\emph{Ramification at $p$} (\texttt{exists\_ramification\_index},
+\texttt{choose\_le\_of\_lucas\_lines\_any}). Let $e=v_\fP(p)\ge1$. Then $p^K\in\fP^{eK}$, and every
+rational integer of $\fP^{eK}$ is a multiple of $p^K$; this uses the $\fP$-adic valuation of
+Mathlib. Working modulo $\fP^{eK}$ instead of $\fP^K$ (the residue step only needs a local ring),
+the skeleton on Lucas lines holds with no hypothesis on the ramification of $p$ in $F$. The
+unramified case $e=1$, and the criterion $p\nmid\disc F\Rightarrow p\notin\fP^2$, are also checked
+(\texttt{pow\_dvd\_of\_mem\_pow}, \texttt{notMem\_sq\_of\_not\_dvd\_discr}), but they are no longer
+needed. In particular the remark that $L$ is unramified at $p$ in the proof of
+Lemma~\ref{lem:products} can be dropped.
+
+\emph{Final count} (\texttt{exists\_choice\_card\_mul\_ge}, \texttt{pow\_le\_of\_choose\_le},
+\texttt{card\_bound\_of\_choices}). Let $k\ge1$. If each of the $M$ lines is kept by at least a
+fraction $2^{-w}$ of the choices of places, and if for every choice the number $M'$ of kept lines
+satisfies $\binom{M'}k\le R$, then some choice gives
+\[
+M\le2^wM',\qquad\bigl(\max\{M'+1-k,0\}\bigr)^k\le k!\,R .
+\]
+The positive part is the subtraction of natural numbers in Lean, which is truncated at zero;
+without it the inequality would be false (take $M'=1$, $k=6$, $R=1$). In particular
+$M\le2^w\bigl(k-1+(k!\,R)^{1/k}\bigr)$.
+
+\emph{First step towards $r$} (\texttt{prod\_Q\_eq\_of\_prod\_eq}, \texttt{card\_same\_prod\_le}).
+If at the chosen places $v_\fl(\gamma_i)=e_\ell\,v_\ell(Q_i)$ with $e_\ell>0$ for every prime $\ell$,
+two sets of lines with the same product $\prod\gamma_i$ have the same $N=\prod Q_i$; hence the
+number of representations of a product is at most the number of $k$-sets with the same $N$.
+
+\emph{Second step towards $r$} (\texttt{card\_units\_le\_six}, \texttt{ncard\_generators\_le\_six}).
+In a number field of degree $2$ with no real place, every unit is a root of unity (product formula and
+Kronecker's theorem), a primitive $n$-th root of unity forces $\varphi(n)\le2$, hence $n\le6$; so there
+are at most six units, and a principal ideal has at most six generators.
+
+\emph{Third step towards $r$: places} (\texttt{not\_both\_mem}, \texttt{intValuation\_eq\_of\_notMem},
+\texttt{card\_le\_two\_mul\_card\_not}, \texttt{card\_piFinset\_le\_two\_pow\_mul}). If $\alpha+\beta=P$
+and $\alpha\beta=Q$ with $(P,Q)=1$, no prime ideal contains both $\alpha$ and $\beta$; if
+$\beta\notin\fl$ then $v_\fl(\alpha)=v_\fl(Q)$. If a permutation of the primes above $\ell$ maps
+``$\alpha\in\fl$'' to ``$\beta\in\fl$'' (the action of a Galois automorphism exchanging $\alpha$ and
+$\beta$), at least half of these primes avoid $\beta$; and then at least a fraction $2^{-\omega(Q)}$
+of the choices of places keeps the line. The argument takes place directly in $L$, without passing
+through the places of $K_i$.
+The Galois input is also checked (\texttt{exists\_algEquiv\_swap},
+\texttt{card\_primes\_le\_two\_mul\_avoid\_of\_lucas}): in a Galois number field, if $\alpha+\beta=P$,
+$\alpha\beta=Q$ and $\alpha\notin\Q$, some $\sigma\in\Gal$ maps $\alpha$ to $\beta$, and its action on
+the maximal ideals above $\ell$ gives the ``half of the places'' statement.
+The assembly of the places is checked as well (\texttt{prod\_Q\_eq\_of\_cross\_eq},
+\texttt{exists\_places\_same\_N}): if $F$ is Galois and every prime factor of every $Q_i$ lies in a
+finite set $\Lambda$, there is a choice of one maximal ideal above each $\ell\in\Lambda$ that keeps at
+least $|T|/2^{|\Lambda|}$ lines, and on the kept lines
+$(\prod_S\alpha_i)(\prod_{S'}\beta_i)=(\prod_{S'}\alpha_i)(\prod_S\beta_i)$ forces
+$\prod_S|Q_i|=\prod_{S'}|Q_i|$.
+The counting at fixed $N$ is checked (\texttt{card\_same\_N\_le}, \texttt{card\_cross\_le}): if at
+most $m$ kept lines share a value of $|Q|$ and $d(N)\le\delta$, the hypothesis on $r$ holds with
+$r=(m\delta)^k$. So is the step ``same $Q$, same places, same ideal'' (\texttt{span\_eq\_prod\_places},
+\texttt{ncard\_kept\_alpha\_le\_six}): for a kept line with $|\Nm(\alpha)|=Q$, the ideal $(\alpha)$
+equals $\prod_\ell\fl^{v_\ell(Q)}$, by divisibility and equality of norms, so in an imaginary
+quadratic field at most six values of $\alpha$ are kept for a given $Q$.
+Finally, for lines lying in one and the same imaginary quadratic field, the lemma is checked end
+to end in explicit form (\texttt{norm\_eq\_of\_quadratic}, \texttt{choose\_le\_of\_lucas\_lines\_field},
+\texttt{card\_le\_of\_lucas\_lines\_field}): $\Nm(\alpha_i)=Q_i$, and $|T|\le2^wM'$ with
+$\bigl(\max\{M'+1-k,0\}\bigr)^k\le k!\,(6\delta)^k\,n$, where $w$ bounds the number of prime factors of each $Q_i$ and
+$\delta$ bounds $d(N)$; the choice of places costs $2^w$, as in the proof.
+
+For lines in different fields the arithmetic argument is checked as well
+(\texttt{card\_kept\_same\_field\_le\_six}, \texttt{fix\_alpha\_of\_fix\_prod},
+\texttt{adjoin\_le\_of\_cross}, \texttt{choose\_le\_of\_lucas\_lines\_general}): the places of $L$
+restrict to each $K_i$, so at most six kept lines share a pair (field, $Q$); an automorphism of $L$
+fixing $w=\prod_{i\in S}\gamma_i$ fixes every $\alpha_j$ with $j\in S$, by the valuations at the chosen places, so
+every $K_j$ with $j\in S$ lies in $\Q(w)$; and $\binom{|T'|}k\le(6\rho\delta)^k\,n$ with $|T|\le2^w|T'|$, where
+$\rho$ bounds the number of quadratic subfields of $\Q(w)$.
+
+\emph{The bound on $\rho$} (\texttt{ncard\_subfields\_le}, \texttt{finrank\_adjoin\_prod\_le},
+\texttt{choose\_le\_of\_lucas\_lines\_closed}). A number field $M$ has at most $2^{[M:\Q]}$ subfields:
+if $L$ is a Galois closure of $M$, $G=\Gal(L/\Q)$ and $H=\Gal(L/M)$, each subfield $E\subset M$ is
+determined by the set of cosets of $G/H$ contained in $\Gal(L/E)$, and there are $[M:\Q]$ cosets; since
+$[\Q(w):\Q]\le2^k$, this gives $\rho\le2^{2^k}$. This is weaker than the bound $2^k-1$ used in the
+proof, but it is a constant depending on $k$ only, which is all the lemma needs.
+
+\emph{Analytic part} (\texttt{succ\_pow\_le}, \texttt{card\_divisors\_pow\_le},
+\texttt{two\_pow\_card\_primeFactors\_le}, \texttt{card\_pow\_le\_of\_lucas\_lines}). The estimate
+$d(N)=N^{o(1)}$ is used in the elementary form $d(N)^m\le m^{m2^m}N$ (from
+$(a+1)^m\le m^m2^a$), and $2^{\omega(Q)}\le d(Q)$; with $N\le X^k$ this turns the explicit count into
+the bound above.
+
+\emph{From $r_p$ to $p-\varepsilon$} (\texttt{LucasRank.lean}). The addition formula
+$U_{m+n+1}=U_{m+1}U_{n+1}-QU_mU_n$ gives $U_a\mid U_b$ for $a\mid b$; in a field with $Q\ne0$,
+$U_n=0$ forces $\tau\mid n$; and $U_{p-\varepsilon}\equiv0\bmod p$, where $\varepsilon=\pm1$ is given by
+$D^{(p-1)/2}\equiv\varepsilon$, by the Frobenius in $\F_p[x]/(x^2-Px+Q)$ (no irreducibility is needed).
+Hence $r_p\ge K$ gives $p^K\mid U_{p-\varepsilon}$. These are classical facts (Lucas).
+
+\subsection{Proof of Theorem~\ref{thm:A}}\label{sec:proofA}
+\begin{proof}
+Write $\frac1{|B_X|}\sum_{B_X}W_Y=\sum_{2<p\le Y}\sum_{j\ge2}L_X(p,j)$ with
+\[
+L_X(p,j)=\frac{\log p}{|B_X|}\sum_{\substack{(P,Q)\in B_X\\ p\nmid QD,\ r_p\ge j}}\frac1{\tau'_p}.
+\]
+By \eqref{eq:layer}, $L_X(p,j)\to\ell(p,j)=\log p\,p^{1-j}(p^2-1)^{-1}\sum_{\mathcal A_p}1/\tau'_p$
+for fixed $(p,j)$, and $\sum_{p,j}\ell(p,j)=C_L$. Recall $|B_X|\asymp X^{3/2}$.
+
+\emph{Lines with $p\mid P$.} There $\tau'_p=1$ and $r_p=v_p(P)$; at most $(2\sqrt X/p^j)\cdot X$ lines
+have $p^j\mid P$, so this part of $L_X(p,j)$ is $\ll\log p/p^j$, uniformly in $X$.
+
+\emph{Small primes, $p\le X^{1/4}$, $p\nmid P$.} Let $J=\lfloor\log X/\log p\rfloor$. For
+$2\le j\le J$, Lemma~\ref{lem:bounds} and the first bound of \eqref{eq:one} give
+$S_j(p)\le 8D^*_pX^{3/2}/p^j$, so this part of $L_X(p,j)$ is $\ll D^*_p\log p/p^j$, uniformly in $X$;
+the double series $\sum_p\sum_{j\ge2}D^*_p\log p/p^j$ converges. The layers $j>J$ contribute at most
+(Lemma~\ref{lem:indiv}) $(\log X+\log2)$ times the number of lines with $r_p\ge J+1$, which is
+$\le2(p+1)\cdot4\sqrt X$ since $p^{J+1}>X$. Summed over $p\le X^{1/4}$ and divided by $|B_X|$ this is
+$\ll X^{-1}\log X\sum_{p\le X^{1/4}}p\ll X^{-1/2}\log X$.
+
+\emph{Large primes, layers $2\le j<K$.} For $X^{1/4}<p\le Y$, $p\nmid P$, these layers contribute at most
+$K\log p\,S_2(p)/|B_X|$. Using the first bound of \eqref{eq:one} for $p\le X^{3/4}$ and the second
+beyond, the total is
+\[
+\ll_k X^{o(1)}\Bigl(\sum_{X^{1/4}<p\le X^{3/4}}\bigl(X^{-1}+p^{-2}\bigr)
++\sum_{X^{3/4}<p\le Y}\bigl(X^{-3/2}+X^{1/2}p^{-2}\bigr)\Bigr)
+\ll_kX^{o(1)}\bigl(X^{-1/4}+X^{-\delta}\bigr).
+\]
+
+\emph{Large primes, layers $j\ge K$.} By Lemmas~\ref{lem:indiv} and~\ref{lem:products} they contribute
+$\ll_kX^{-3/2+o(1)}\sum_{p\le Y}p^{1/k}\le X^{-3/2+o(1)}Y^{1+1/k}=X^{-\delta+(3/2-\delta)/k+o(1)}$,
+which is $o(1)$ once $k>(3/2-\delta)/\delta$; fix such a $k$.
+
+\emph{Conclusion.} For fixed $T$, split the double sum into $\{p\le T,\ j\le T\}$ and the rest. The
+first part tends to $\sum_{p,j\le T}\ell(p,j)$. By the bounds above, the rest has
+$\limsup_X\le\sum_{\max(p,j)>T}c\,D^*_p\log p\,p^{-j}$, which tends to $0$ as $T\to\infty$, and so does
+$\sum_{\max(p,j)>T}\ell(p,j)$. Hence the mean tends to $C_L$. The tail estimate is Markov's
+inequality.
+\end{proof}
+\begin{corollary}[limit in law]\label{cor:law}
+For each odd prime $p$ draw independently a uniform pair in $\Z_p^2$ conditioned to be nonzero
+modulo $p$, and let $W_{\rm loc}=\sum_p(r_p-1)\log p/\tau'_p$ computed from these pairs, the terms with
+$p\mid QD$ being $0$. Then $W_{\rm loc}<\infty$ almost surely, $\mathbb E\,W_{\rm loc}=C_L$, and $W_Y$ on
+$B_X$ (uniform measure, $Y=X^{3/2-\delta}$) converges in law to $W_{\rm loc}$.
+\end{corollary}
+\begin{proof}
+For finitely many layers $(p,j)$, $p\le T$, $j\le J$, Lemma~\ref{lem:equi} with Chinese remaindering
+(M\"obius over $h$ prime to $\prod p$, step $h\prod p^{j_p}$) gives joint convergence of the truncated
+sums $W_{T,J}$ to their local analogue. The bounds of Section~\ref{sec:proofA} give
+$\limsup_X\mathbb E_{B_X}|W_Y-W_{T,J}|\to0$ as $T,J\to\infty$, and the same holds for $W_{\rm loc}$.
+Test against bounded Lipschitz functions.
+\end{proof}
+
+\begin{remark}[the exponent $3/2$]\label{rem:wall}
+The term $1$ in $1+4X^2/p^j$ in \eqref{eq:one} expresses that one cannot exclude a single line per
+prime; summed over $p\le Y$ it costs $Y/X^{3/2}$, and the factor $p^{1/k}$ of
+Lemma~\ref{lem:products} meets the same wall through $Y^{1+1/k}/X^{3/2}$. Going beyond $X^{3/2}$
+would require excluding $p^2\mid U_{\tau_p}$ for almost all $p>X^{3/2}$, a Wieferich-type problem.
+This is an interpretation of the method; nothing shows that $3/2$ is optimal. A bounded truncated
+mean neither allows the two limits to be exchanged nor says anything about a given line.
+\end{remark}
+
+%=====================================================================
+\section{Numerical checks}\label{sec:num}
+These computations illustrate the statements; no proof depends on them.
+
+\emph{One line.} For the $25$ lines with $Q\le13$ prime and $0<P<2\sqrt Q$, the identity of
+Proposition~\ref{prop:dec} holds exactly for $2\le n\le40$ (direct factorization with PARI/GP). The
+limit $\mathcal E$ of Theorem~\ref{thm:main}, evaluated with $S_0$ summed up to $10^7$ and with the
+Lucas--Wieferich primes below $10^8$ (hence a partial sum of $W$), was compared with the empirical
+mean at $N=20\,000$ (Figure~\ref{fig:one}(a) shows three of these lines): the difference lies between $-0.030$ and $-0.024$ on all $25$ lines. Along
+$x^2+2y^2=3^n$, where longer runs are available, the same difference is $-0.037$ at $N=10^4$ and
+$-0.0084$ at $N=2\cdot10^5$. Examples of truncated values: $(P,Q)=(1,2)$: $0.6953$; $(2,3)$:
+$1.1234$; $(6,11)$: $1.6807$, of which $1.251$ comes from the Lucas--Wieferich primes $5$, $17$,
+$349$, $563$ and $13\,799$.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig1.pdf}
+\caption{(a) Running mean $\frac1N\sum_{n\le N}E_n$ for $10\le N\le20\,000$ on the lines $(1,2)$,
+$(2,3)$ and $(6,11)$ (solid), and the limit $\mathcal E$ of Theorem~\ref{thm:main} (dashed),
+evaluated as described in the text. $E_n$ is computed from Proposition~\ref{prop:dec}, with all primes
+$\le2N+1$ and the Lucas--Wieferich primes known below $10^8$; a Lucas--Wieferich prime above $10^8$
+with $\tau'_p\le N$ would not be seen. (b) Partial sums over $p$ of the series defining $C_L$
+(Theorem~\ref{thm:A}), for $p<2\cdot10^6$.}\label{fig:one}
+\end{figure}
+
+\emph{All lines.} Lemma~\ref{lem:local}(3) was checked by exhaustive summation over $\F_p^2$ for all
+odd $p\le397$, and Lemma~\ref{lem:local}(2) exhaustively for
+$(p,j)\in\{(3,2),(3,3),(3,4),(5,2),(5,3),(7,2),(7,3)\}$, including the classes with $p\mid P$. The
+series for $C_L$ summed over $p<2\cdot10^7$ gives $0.879734$; an independent summation over
+$p<2\cdot10^6$ gives $0.879724$, the tail being of order $10^{-5}$. The bound \eqref{eq:one} was
+checked with explicit constants on $B_{1500}$ ($47\,090$ lines). Box means of $W_Y$ converge slowly
+from below (for instance $0.569$ for $X=200$, $Y=X^{1.4}$); the lag comes from the layer $p\mid P$,
+which a box sees only when $p^2\le2\sqrt X$.
+
+%=====================================================================
+\section{Open questions}\label{sec:open}
+\begin{itemize}
+\item \emph{One line.} Is $W<\infty$ on some line? Since $\tau'_p\le p+1$, this would force
+$\sum_{p\ \mathrm{LW}}\log p/p<\infty$, hence $\#\{p\le x:\ p\ \mathrm{LW}\}=o(x/\log x)$, far beyond
+the infinitude of non-LW primes, itself known only under $abc$ \cite{Si,Ri,R} (Bachmann \cite{Ba} announces
+an unconditional proof in base $2$, that is on the real line $(3,2)$). We do not know whether $abc$
+implies $W<\infty$: it gives $E_n=o(n)$, and $\log H_n=o(n)$ for the repeated primitive part
+\cite[Lemma~4.1]{R}, which does not suffice to sum $\log H_n/n$.
+\item \emph{Real lines.} Extend Theorem~\ref{thm:main} to $D>0$ (Remark~\ref{rem:real}). On the
+Mersenne line $(3,2)$ this would express the mean excess through a series over the Wieferich
+primes, complementing \cite{L}.
+\item \emph{Beyond $X^{3/2}$.} Theorem~\ref{thm:A} stops at $p\le X^{3/2-\delta}$
+(Remark~\ref{rem:wall}). Granville's sieve \cite{G} concerns values of a fixed polynomial and does not
+directly give a uniform bound on the weighted valuations of $U_{\tau_p}$ when the index varies.
+\item \emph{Strong hits for almost every line.} Can one show that, for almost every line of height
+$\le X$, no triple $T_n$ with $n\le N(X)$ has quality above a fixed $q_0>1$, for some
+$N(X)\to\infty$? Partial results (bounded windows, and a study of the first obstruction at $n=17$)
+are in the working notes FA29, FA31, FA32 and FA36 of the repository \cite{Atlas}; part of them
+depends on a statement that has been audited only once, and they are not used here.
+\end{itemize}
+
+%=====================================================================
+\appendix
+\section{Provenance, checks and use of AI}\label{app:prov}
+This work was carried out by the author with several AI systems, used as drafting and checking tools and
+set against one another. The author takes full responsibility for the content. In detail:
+\begin{itemize}
+\item \emph{Theorem~\ref{thm:main}} and its proof were drafted with Claude (Anthropic) and then read
+blind (without the numerical values) by Grok (xAI), whose six corrections are included. The
+statements of Remark~\ref{rem:nonwief} were worked out with ChatGPT (OpenAI) and checked line by
+line.
+\item \emph{Proposition~\ref{prop:hit}, Theorem~\ref{thm:A}, Lemma~\ref{lem:products} and
+Corollary~\ref{cor:law}}: the statements and first proofs come from a working note written with
+ChatGPT. The note was read line by line by Claude, then read blind and adversarially by Grok,
+verdict ``holds, with corrections''; its thirteen corrections are included ($2^k-1$ quadratic
+subfields; valuations normalized on $L$ through $e_\ell$; linearity of expectation across lines; a
+fixed labelling before the choice of places; the three links of the separation step; why the degree
+of $L$ does not matter; $p\nmid\tau_p$ and the case $p\mid P$ in the Hensel step; the equidistribution
+error; the Frobenius argument for $c_\xi\in\Z_p^\times$; the constant in \eqref{eq:one};
+$U_{\tau_p}\ne0$ in the individual bound; the joint equidistribution in Corollary~\ref{cor:law}; the
+dependence on $\delta$).
+\item \emph{Lemma~\ref{lem:local}(2)}: an informal proof was written by Claude and read blind by Grok
+before we located the statement in \cite{R}; the Lean development was written by Claude and is
+checked by the Lean kernel.
+\item \emph{Lemma~\ref{lem:products}}: a first external reading of this article (by an AI
+reviewer, at the author's request) pointed to this lemma as the one deserving a formal proof.
+Claude developed the underlying Lean proof, up to the statement \texttt{lemma\_5\_7\_rank} of
+Section~\ref{sec:lean2}. At the author's request, OpenAI's ChatGPT (Codex) reviewed the
+formalization, identified that the existing workflow of the repository built the web site and did
+not run Lean, and proposed the Lean workflow and the files \texttt{Audit57.lean},
+\texttt{Check57.lean} and \texttt{Paper57.lean}. Claude integrated these changes and revised the
+proofs of two test cases without changing their statements. ChatGPT then reviewed this diff, checked
+the public status of the workflow against the source revision, and found the error of sign
+convention corrected in Section~\ref{sec:lean2} (the truncated subtraction). What Lean certifies is
+the integer statement given there, not the notation $X^{o(1)}$.
+\item \emph{Numerical checks} were run independently by Claude and by Grok ($C_L$; exhaustive local
+counts, Grok up to $p\le157$).
+\item \emph{Literature.} The articles \cite{L}, \cite{R} and \cite{AFV} were read in full before
+writing; the comparison of Section~\ref{sec:known} relies on that reading.
+\end{itemize}
+No part of this text has yet been reviewed by a specialist of the field.
+
+\section{Reproduction}\label{app:repro}
+The working notes from which this article is assembled (FA17, FA26, FA28) and the record of each check are in the atlas repository \cite{Atlas}. The Lean development (folder \texttt{lean/}), its workflow and the code of Figure~\ref{fig:one} (\texttt{make\_figure.py} and \texttt{delta\_n.c}) are distributed with this article at \url{\repourl}. The Lean files are identical to those of revision \texttt{94a51d4e6dd316ec60e7010ed499ff5515cdcb2f} of the atlas repository, on which the checks below were run. To check the formal proofs: install the toolchain
+named in \texttt{lean/lean-toolchain}; from \texttt{lean/}, run \texttt{lake build} (about $7\,400$
+modules of Mathlib are compiled if no cache is available), then
+\texttt{lake env lean Check57.lean}. On Linux with bubblewrap, run \texttt{lake check -{}-json} and
+look for \texttt{judgement = accepted} and \texttt{sandboxed = true}. The workflow
+\texttt{.github/workflows/lean-proof.yml} does the same on pinned inputs, with a negative test that
+must reject a deliberately added axiom. The public runs use Lean's default kernel. A local run of
+\texttt{lake check -{}-paranoid} on the same Lean files, which adds the external checkers
+\texttt{leanchecker-paranoid}, \texttt{lean4lean}, \texttt{nanoda}, \texttt{con-leche} and
+\texttt{con-ron}, was also accepted; it is not part of the public workflow.
+
+\begin{thebibliography}{99}
+\bibitem{AMMR} G. Alecci, P. Miska, N. Murru, G. Romeo, On alternative definition of Lucas atoms and
+their $p$-adic valuations, Monatsh. Math. 207 (2025), 175--196 (theorem numbers of arXiv:2308.10216).
+\bibitem{AFV} K. Anitha, I. Mumtaj Fathima, A. R. Vijayalakshmi, Lucas non-Wieferich primes in
+arithmetic progressions and the $abc$ conjecture, Open Math. 21 (2023), 20220563; arXiv:2101.04901.
+\bibitem{Atlas} J. Tournier, Atlas des no-go (working notes and Lean files), \url{\atlasurl}, 2026.
+\bibitem{Ba} H. Bachmann, There are infinitely many non-Wolstenholme and non-Wieferich primes,
+arXiv:2612.09531 (2026).
+\bibitem{BW} A. Baker, G. W\"ustholz, Logarithmic forms and group varieties, J. reine angew. Math. 442
+(1993), 19--62.
+\bibitem{G} A. Granville, ABC allows us to count squarefrees, Int. Math. Res. Notices 1998, no.~19,
+991--1009.
+\bibitem{KN} L. Kuipers, H. Niederreiter, Uniform Distribution of Sequences, Wiley, 1974.
+\bibitem{L} R. Laniewski, Radical defects, Wieferich primes, and the $abc$ conjecture,
+arXiv:2609.00039 (2026).
+\bibitem{Lean} L. de Moura, S. Ullrich, The Lean 4 theorem prover and programming language, in
+Automated Deduction -- CADE 28, Lecture Notes in Comput. Sci. 12699, Springer, 2021, 625--635.
+\bibitem{Mathlib} The mathlib Community, The Lean mathematical library, in Proceedings of CPP 2020,
+ACM, 2020, 367--381.
+\bibitem{MR} R. J. McIntosh, E. L. Roettger, A search for Fibonacci--Wieferich and Wolstenholme
+primes, Math. Comp. 76 (2007), 2087--2094.
+\bibitem{MS} N. Murru, C. Sanna, On the $k$-regularity of the $k$-adic valuation of Lucas sequences,
+arXiv:1603.09310.
+\bibitem{R} S. Riasat, On primitive divisor multiplicities of Lucas sequences, arXiv:2611.20650 (2026).
+\bibitem{Ri} P. Ribenboim, On square factors of terms of binary recurring sequences and the ABC
+conjecture, Publ. Math. Debrecen 59 (2001), 459--469.
+\bibitem{RW} P. Ribenboim, G. Walsh, The ABC conjecture and the powerful part of terms in binary
+recurring sequences, J. Number Theory 74 (1999), 134--147.
+\bibitem{S} C. Sanna, The $p$-adic valuation of Lucas sequences, Fibonacci Quart. 54 (2016), 118--124.
+\bibitem{Sh} I. E. Shparlinski, On vanishing Fermat quotients and a bound of the Ihara sum, Kodai Math.
+J. 36 (2013), 99--108.
+\bibitem{Si} J. H. Silverman, Wieferich's criterion and the $abc$-conjecture, J. Number Theory 30
+(1988), 226--237.
+\bibitem{Y} M. Yabuta, The ABC-conjecture and the powerful numbers in Lucas sequences, Fibonacci
+Quart. 45 (2007), 362--365.
+\end{thebibliography}
+\end{document}
