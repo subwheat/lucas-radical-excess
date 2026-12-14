@@ -33,7 +33,7 @@
 
 \title{The Mean Radical Excess along Lucas Norm Lines\\ and the Lucas--Wieferich Weight}
 \author{Julien Tournier\\ \small Independent Researcher, France\\ \small \texttt{julien@ecomail.fr}\\ \small ORCID: \href{https://orcid.org/0009-0004-6298-7303}{0009-0004-6298-7303}}
-\date{December 2026\\[2pt] \small Version 1.0.1, \href{https://doi.org/10.5281/zenodo.25205155}{doi:10.5281/zenodo.25205155}}
+\date{December 2026\\[2pt] \small Version 1.0.2, \href{https://doi.org/10.5281/zenodo.25205155}{doi:10.5281/zenodo.25205155}}
 
 \begin{document}
 \maketitle
@@ -103,11 +103,10 @@ divides $U_{\tau_p}$, obtained by counting products of the ratios $\alpha/\beta$
 \item \textbf{Formal verification} (Section~\ref{sec:lean}). The local count behind $C_L$, that
 exactly $p^{j}$ of the $p^{2j}$ lifts modulo $p^{j+1}$ of an admissible class modulo $p$ satisfy
 $p^{j+1}\mid U_{\tau_p}$, is checked in Lean~4 with Mathlib, with no \texttt{sorry} and no added axiom. For Lemma~\ref{lem:products},
-the only delicate argument of the article, Lean checks the following statement, for integer $X$:
-for all $k,s\ge1$ there is $M$ such that the number $N$ of lines counted in the lemma satisfies
-$N^{ks}\le M X^k p^s$ for all $X\ge2$ and all primes $p>X^{1/4}$. The passage to real $X$ and to
-the notation $X^{o(1)}$ is left to the reader; see Section~\ref{sec:lean2}, which also says how the
-check is run.
+the only delicate argument of the article, Lean checks the statement as it is written: for every
+$k\ge1$ and every $\varepsilon>0$ there is $C$ such that the number of lines counted in the lemma is
+at most $C\,p^{1/k}X^{\varepsilon}$ for every real $X\ge2$ and every prime $p>X^{1/4}$. See
+Section~\ref{sec:lean2}, which also says how the check is run.
 \item \textbf{Hits} (Proposition~\ref{prop:hit}). On a fixed line, a triple $T_n$ with $n$ large and
 quality $\log c_n/\log\rad(a_nb_nc_n)>q_0>1$ forces a Lucas--Wieferich prime $p$ with
 $\tau'_p\mid n$ and $\tau'_p\gg n/d(n)$; and if $W<\infty$ the quality tends to $1$.
@@ -132,9 +131,28 @@ of $W$. Conditional lower bounds for the number of Lucas non-Wieferich primes go
 \cite{Si} and Ribenboim \cite{Ri}; see also \cite{AFV}. The idea of counting products has a
 precedent for Fermat quotients \cite{Sh}.
 
-\emph{Not found elsewhere.} We did not find Theorem~\ref{thm:main} (an unconditional mean with its
-exact limit) or Theorem~\ref{thm:A} (a mean over lines) in the literature we consulted, which is
-the list of references of this article. We make no stronger claim of novelty, and would be grateful
+\emph{Closest precedent for Theorem~\ref{thm:main}.} We learned after the first version of this
+article of a recent preprint of Zeng \cite{Z}. For the real sequences $r^e-1$ (the line
+$(P,Q)=(r+1,r)$ up to the factor $r-1$), Zeng proves that the Ces\`aro mean of
+$\log\bigl((r^e-1)/\rad(r^e-1)\bigr)$ increases to an exact constant, the sum of a Wieferich weight
+$\sum_{q}(s_q-1)\log q/d_q$, a convergent sum over the orders $d_q$ and a $2$-adic term, so that the
+mean is finite if and only if the Wieferich weight is \cite[Thm.~11.2]{Z}; his Theorem~8.6 is the
+corresponding identity for harmonic means. The mechanism is the one of our
+Proposition~\ref{prop:dec} and Lemmas~\ref{lem:mu} and~\ref{lem:S0}: write the defect prime by
+prime, exchange the sums, and separate the Lucas--Wieferich primes. What Theorem~\ref{thm:main}
+adds is the imaginary case, where the triple has an angular term $-\log|\sin 2n\theta|$ controlled
+by linear forms in logarithms \cite{BW}, and the statement for every imaginary line. The convergence
+in Lemma~\ref{lem:S0} is the Lucas analogue of that of $\sum_p\log p/(d_p(p-1))$, which follows from
+Erd\H{o}s--Murty \cite{EM} (see \cite[Thm.~11.1]{Z}). On the Mersenne line the role of the order of
+$2$ modulo $p^2$ goes back at least to Granville and Soundararajan \cite{GS}. The triples
+$(V_n^2,|D|U_n^2,4Q^n)$ themselves are studied, without means, in the thesis of Bolvardizadeh
+\cite{Bo}.
+
+\emph{Not found elsewhere.} We did not find Theorem~\ref{thm:main} for imaginary lines (an
+unconditional mean with its exact limit, finite if and only if $W<\infty$) or Theorem~\ref{thm:A}
+(a mean of a Lucas--Wieferich weight over a family of lines; the averages we know of vary the base
+of a single exponential sequence) in the literature we consulted, which is the list of references
+of this article. The search did not include subscription databases. We make no stronger claim of novelty, and would be grateful
 for pointers to earlier work.
 
 \emph{Not proved.} We do not prove $W<\infty$ on any line; that would imply that the
@@ -305,7 +323,7 @@ $\log\bigl|(1\pm(\beta/\alpha)^n)/(1\mp(\beta/\alpha)^n)\bigr|$ that tends to $0
 We expect the same statement without the $\log2$, with Lemmas~\ref{lem:sanna}--\ref{lem:S0} unchanged,
 but the analogues of Proposition~\ref{prop:dec} and Lemma~\ref{lem:K} are not written out here.
 The pair $(3,2)$ ($U_n=2^n-1$) would be the Mersenne line, where $W$ is a series over the Wieferich
-primes; Laniewski (arXiv:2609.00039) treats $\limsup$ and individual triples there, not means.
+primes; Laniewski (arXiv:2609.00039) treats $\limsup$ and individual triples there, not means. For the sequences $r^e-1$, the mean of the defect $\log(U/\rad U)$ is computed by Zeng \cite[Thm.~11.2]{Z}.
 \end{remark}
 \begin{remark}[$W$ and non-Wieferich primes]\label{rem:nonwief}
 Let $\mathcal W$ be the set of Lucas--Wieferich primes of the line. Since $r_p-1\ge1$ on $\mathcal W$ and
@@ -461,7 +479,7 @@ $D\,U_{pm}=D^{(p+1)/2}U_m^{\,p}$ in $\F_p[x]/(x^2-Px+Q)$; and it replaces Hensel
 argument in a finite ring (uniqueness by a Taylor expansion, existence by counting). This local
 formalization does \emph{not} cover the cases $p\mid D$ and $p=2$, the corollary
 $\mathbb E[r_p-1]=1/(p-1)$, or Sanna's valuation formula. Section~\ref{sec:lean2} describes the
-separate formalization of the integer version of Lemma~\ref{lem:products}. No other statement of
+separate formalization of Lemma~\ref{lem:products}. No other statement of
 this article is formalized.
 
 \begin{lemma}\label{lem:equi}
@@ -546,10 +564,12 @@ $r_p\log p\le\log2+\frac{\tau_p}2\log X$; divide by $\tau'_p\ge\tau_p/2\ge1$.
 
 \subsection{The product lemma}
 \begin{lemma}\label{lem:products}
-Fix an integer $k\ge1$ and put $K=5(k+1)4^k$. Uniformly for primes $p>X^{1/4}$,
+Fix an integer $k\ge1$ and put $K=5(k+1)4^k$. For every $\varepsilon>0$ there is
+$C=C(k,\varepsilon)>0$ such that, for every real $X\ge2$ and every prime $p>X^{1/4}$,
 \[
-\#\{(P,Q)\in B_X:\ p\nmid 2QD,\ r_p\ge K\}\ \ll_k\ p^{1/k}X^{o(1)} .
+\#\{(P,Q)\in B_X:\ p\nmid 2QD,\ r_p\ge K\}\ \le\ C\,p^{1/k}X^{\varepsilon} .
 \]
+In short, the left side is $\ll_k p^{1/k}X^{o(1)}$, uniformly for primes $p>X^{1/4}$.
 \end{lemma}
 \begin{proof}
 A line with $p\mid P$ has $r_p=v_p(P)$ and $p^K\le P<2\sqrt X$, impossible; so $p\nmid PQD$. Fix
@@ -621,7 +641,7 @@ The idea of counting products has a precedent for rational Fermat quotients (Shp
 
 \subsection{Formal status of Lemma~\ref{lem:products}}\label{sec:lean2}
 Lemma~\ref{lem:products} is the one new and delicate argument of this article. A Lean~4
-statement of it, for integer $X$, is checked with Mathlib, with no \texttt{sorry} and the three
+statement of it, in the form used in Section~\ref{sec:proofA}, is checked with Mathlib, with no \texttt{sorry} and the three
 standard axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}).
 
 \emph{What is certified} (\texttt{Atlas.Paper57.uniform}). For all integers $k,s\ge1$ there is an
@@ -632,8 +652,7 @@ N=\#\{(P,Q)\in B_X:\ p\nmid 2QD,\ v_p(U_{\tau_p})\ge 5(k+1)4^k\}.
 \]
 The constant $M$ is chosen before $X$ and $p$. Taking the $ks$-th root gives
 $N\le M^{1/ks}\,p^{1/k}X^{1/s}$, that is $N\ll_{k,\varepsilon}p^{1/k}X^{\varepsilon}$ for
-$s\ge1/\varepsilon$, which is how the bound $p^{1/k}X^{o(1)}$ of Lemma~\ref{lem:products} is used in
-Section~\ref{sec:proofA}. In the Lean statement the set is defined as in this article
+$s\ge1/\varepsilon$, which is the bound of Lemma~\ref{lem:products} for integer $X$. In the Lean statement the set is defined as in this article
 (\texttt{paperSet}): $P\ge1$, $1<Q\le X$, $P^2<4Q$, $\gcd(P,Q)=1$, $p\ne2$, $p\nmid Q$, $p\nmid D$; it
 is built as a filter of the box $1\le P\le4X$, $2\le Q\le X$, and \texttt{mem\_paperSet} proves that
 the box loses no line. The rank $\tau_p$ is the first index $n>0$ with $p\mid U_n$; it exists and is
@@ -641,9 +660,21 @@ unique (\texttt{first\_unique}). The valuation is Mathlib's \texttt{padicValInt}
 $v_p(U_{\tau_p})\ge K$ is equivalent to $p^K\mid U_{\tau_p}$ because $U_n\ne0$ for $n\ge1$ when
 $\gcd(P,Q)=1$ and $Q>1$ (\texttt{val\_iff}).
 
-\emph{What is not certified.} The statement for real $X$ (replace $X$ by $\lfloor X\rfloor$, which
-keeps the same lines), and the reading of $X^{o(1)}$ as ``$X^{\varepsilon}$ for every
-$\varepsilon>0$, with a constant depending on $k$ and $\varepsilon$''. The constant $M$ is explicit
+\emph{Real $X$} (\texttt{Atlas.RealX57.lemma\_5\_7}). For every integer $k\ge1$ and every real
+$\varepsilon>0$ there is a real $C>0$ such that, for every real $X\ge2$ and every prime $p$ with
+$X<p^4$,
+\[
+\#\{(P,Q)\in B_X:\ p\nmid 2QD,\ v_p(U_{\tau_p})\ge 5(k+1)4^k\}\ \le\ C\,p^{1/k}X^{\varepsilon}.
+\]
+Here $B_X$ is defined for real $X$ by $1<Q\le X$ with $Q$ an integer (\texttt{paperSetR}), and
+\texttt{mem\_paperSetR} proves that the set contains exactly the eligible lines. The proof takes
+$s\ge1/\varepsilon$ in \texttt{uniform}, applies it to $\lfloor X\rfloor$, and takes the $ks$-th
+root.
+
+This is the statement of Lemma~\ref{lem:products} word for word, with $p>X^{1/4}$ written $X<p^4$.
+
+\emph{What is not certified.} The other results of the article, which use the lemma, are not
+checked in Lean. The constant is explicit
 but very poor (doubly exponential in $k$): Lean bounds the number of quadratic subfields of
 $\Q(w)$ by $2^{2^k}$, where the proof above has $2^k-1$; this does not change the lemma.
 
@@ -953,8 +984,10 @@ not run Lean, and proposed the Lean workflow and the files \texttt{Audit57.lean}
 \texttt{Check57.lean} and \texttt{Paper57.lean}. Claude integrated these changes and revised the
 proofs of two test cases without changing their statements. ChatGPT then reviewed this diff, checked
 the public status of the workflow against the source revision, and found the error of sign
-convention corrected in Section~\ref{sec:lean2} (the truncated subtraction). What Lean certifies is
-the integer statement given there, not the notation $X^{o(1)}$.
+convention corrected in Section~\ref{sec:lean2} (the truncated subtraction).
+Claude then added the statement for real $X$ (\texttt{RealX57.lean}, \texttt{CheckRealX57.lean}),
+without changing the files above, and wrote Lemma~\ref{lem:products} with explicit quantifiers, so
+that its statement and the Lean statement coincide.
 \item \emph{Numerical checks} were run independently by Claude and by Grok ($C_L$; exhaustive local
 counts, Grok up to $p\le157$).
 \item \emph{Literature.} The articles \cite{L}, \cite{R} and \cite{AFV} were read in full before
@@ -963,16 +996,16 @@ writing; the comparison of Section~\ref{sec:known} relies on that reading.
 No part of this text has yet been reviewed by a specialist of the field.
 
 \section{Reproduction}\label{app:repro}
-The working notes from which this article is assembled (FA17, FA26, FA28) and the record of each check are in the atlas repository \cite{Atlas}. The Lean development (folder \texttt{lean/}), its workflow and the code of Figure~\ref{fig:one} (\texttt{make\_figure.py} and \texttt{delta\_n.c}) are distributed with this article at \url{\repourl}. The Lean files are identical to those of revision \texttt{94a51d4e6dd316ec60e7010ed499ff5515cdcb2f} of the atlas repository, on which the checks below were run. To check the formal proofs: install the toolchain
+The working notes from which this article is assembled (FA17, FA26, FA28) and the record of each check are in the atlas repository \cite{Atlas}. The Lean development (folder \texttt{lean/}), its workflow and the code of Figure~\ref{fig:one} (\texttt{make\_figure.py} and \texttt{delta\_n.c}) are distributed with this article at \url{\repourl}. The Lean files are those of revision \texttt{94a51d4e6dd316ec60e7010ed499ff5515cdcb2f} of the atlas repository, plus \texttt{RealX57.lean} and \texttt{CheckRealX57.lean} (statement for real $X$), added later without changing the other files; the folder \texttt{lean/} is that of merge commit \texttt{43c1f9f5af0ad01022464fb789171d687510445c} of the atlas repository. To check the formal proofs: install the toolchain
 named in \texttt{lean/lean-toolchain}; from \texttt{lean/}, run \texttt{lake build} (about $7\,400$
 modules of Mathlib are compiled if no cache is available), then
-\texttt{lake env lean Check57.lean}. On Linux with bubblewrap, run \texttt{lake check -{}-json} and
+\texttt{lake env lean Check57.lean} and \texttt{lake env lean CheckRealX57.lean}. On Linux with bubblewrap, run \texttt{lake check -{}-json} and
 look for \texttt{judgement = accepted} and \texttt{sandboxed = true}. The workflow
 \texttt{.github/workflows/lean-proof.yml} does the same on pinned inputs, with a negative test that
 must reject a deliberately added axiom. The public runs use Lean's default kernel. A local run of
-\texttt{lake check -{}-paranoid} on the same Lean files, which adds the external checkers
+\texttt{lake check -{}-paranoid} on the files of revision \texttt{94a51d4}, which adds the external checkers
 \texttt{leanchecker-paranoid}, \texttt{lean4lean}, \texttt{nanoda}, \texttt{con-leche} and
-\texttt{con-ron}, was also accepted; it is not part of the public workflow.
+\texttt{con-ron}, was also accepted; it does not cover \texttt{RealX57.lean} and is not part of the public workflow.
 
 \begin{thebibliography}{99}
 \bibitem{AMMR} G. Alecci, P. Miska, N. Murru, G. Romeo, On alternative definition of Lucas atoms and
@@ -982,10 +1015,16 @@ arithmetic progressions and the $abc$ conjecture, Open Math. 21 (2023), 20220563
 \bibitem{Atlas} J. Tournier, Atlas des no-go (working notes and Lean files), \url{\atlasurl}, 2026.
 \bibitem{Ba} H. Bachmann, There are infinitely many non-Wolstenholme and non-Wieferich primes,
 arXiv:2612.09531 (2026).
+\bibitem{Bo} S. Bolvardizadeh, On the quality of the ABC-solutions, Master's thesis, University of
+Lethbridge, 2023.
 \bibitem{BW} A. Baker, G. W\"ustholz, Logarithmic forms and group varieties, J. reine angew. Math. 442
 (1993), 19--62.
+\bibitem{EM} P. Erd\H{o}s, M. R. Murty, On the order of $a\pmod p$, in Number Theory (Ottawa, 1996),
+CRM Proc. Lecture Notes 19, Amer. Math. Soc., 1999, 87--97.
 \bibitem{G} A. Granville, ABC allows us to count squarefrees, Int. Math. Res. Notices 1998, no.~19,
 991--1009.
+\bibitem{GS} A. Granville, K. Soundararajan, A binary additive problem of Erd\H{o}s and the order of
+$2\bmod p^2$, Ramanujan J. 2 (1998), 283--298.
 \bibitem{KN} L. Kuipers, H. Niederreiter, Uniform Distribution of Sequences, Wiley, 1974.
 \bibitem{L} R. Laniewski, Radical defects, Wieferich primes, and the $abc$ conjecture,
 arXiv:2609.00039 (2026).
@@ -1009,5 +1048,7 @@ J. 36 (2013), 99--108.
 (1988), 226--237.
 \bibitem{Y} M. Yabuta, The ABC-conjecture and the powerful numbers in Lucas sequences, Fibonacci
 Quart. 45 (2007), 362--365.
+\bibitem{Z} C. Zeng, Wieferich co-occurrence along exponential sequences: a weighted tail estimate
+and its application to $(\star')$, preprint, Zenodo, 10.5281/zenodo.24099759, November 2026.
 \end{thebibliography}
 \end{document}

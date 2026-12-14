@@ -38,6 +38,7 @@ jobs:
           064a87fbee150eae22d732ac7f21ca28a9247eccf9c27132386b7ac6f0b92b2d  AtlasLean/Audit57.lean
           86fc47ea9134a393974ad199f95dcfdd6dadd7037a09922397be32bb69a30a19  Check57.lean
           864adf514ad1083852bd2960598cacbaf9d06a4a84f7f0a5278154526bebef18  AtlasLean/Paper57.lean
+          f2c74b472e63a2b6b75ecdef14bf55605d431249f0063c5224fc109485712459  CheckRealX57.lean
           PINS
           sha256sum AtlasLean.lean AtlasLean/*.lean
           if ! command -v bwrap > /dev/null; then
@@ -66,7 +67,8 @@ jobs:
           lake --version
           lake build AtlasLean
           lake env lean Check57.lean
-          git diff --exit-code -- lean-toolchain lake-manifest.json lakefile.toml AtlasLean.lean AtlasLean Check57.lean
+          lake env lean CheckRealX57.lean
+          git diff --exit-code -- lean-toolchain lake-manifest.json lakefile.toml AtlasLean.lean AtlasLean Check57.lean CheckRealX57.lean
 
       - name: Require rejection of a deliberately introduced axiom
         working-directory: lean

@@ -43,7 +43,7 @@ Le résultat est connu : Riasat, arXiv 2611.20650, Th. 1.3 et Cor. 5.1.
 
 ## Papier Lucas, lemme des produits (lemme 5.7)
 
-Fichiers de preuve : `AtlasLean/ProductLemma.lean` (l'argument), `AtlasLean/LucasRank.lean` (rang d'apparition), `AtlasLean/ProductLemmaFinal.lean` (à partir des entiers). Fichiers de contrôle, proposés par un relecteur externe de la PR 44 et tenus à part des preuves : `AtlasLean/Audit57.lean` (interface arithmétique), `AtlasLean/Paper57.lean` (énoncé dans les termes du papier), `Check57.lean` (axiomes), `.github/workflows/lean-proof.yml` (CI).
+Fichiers de preuve : `AtlasLean/ProductLemma.lean` (l'argument), `AtlasLean/LucasRank.lean` (rang d'apparition), `AtlasLean/ProductLemmaFinal.lean` (à partir des entiers). Fichiers de contrôle, proposés par un relecteur externe de la PR 44 et tenus à part des preuves : `AtlasLean/Audit57.lean` (interface arithmétique), `AtlasLean/Paper57.lean` (énoncé dans les termes du papier), `Check57.lean` (axiomes), `.github/workflows/lean-proof.yml` (CI). Ajoutés ensuite par Claude : `AtlasLean/RealX57.lean` (X réel, forme du papier) et `CheckRealX57.lean` (ses axiomes).
 
 **Ce que Lean certifie** (`Atlas.Paper57.uniform`), pour X entier : pour tous k, s ≥ 1 il existe M ≥ 1 tel que, pour tout entier X ≥ 2 et tout premier p avec X < p⁴,
 
@@ -51,7 +51,13 @@ N^(k·s) ≤ M · X^k · p^s,  où N = #{(P, Q) ∈ B_X : p ∤ 2QD, v_p(U_τ) �
 
 M est choisi avant X et p. La racine (k·s)-ième donne N ≤ M^(1/(k·s)) · p^(1/k) · X^(1/s). L'ensemble est celui du papier (`paperSet`) : P ≥ 1, 1 < Q ≤ X, P² < 4Q, pgcd(P, Q) = 1, p ≠ 2, p ∤ Q, p ∤ D, τ = premier indice n > 0 avec p | U_n. Il est construit comme un filtre de la boîte 1 ≤ P ≤ 4X, 2 ≤ Q ≤ X, et `mem_paperSet` prouve que la boîte n'oublie aucune ligne. `first_unique` : le rang existe et il est unique. `val_iff` : v_p(U_τ) ≥ K ⇔ p^K | U_τ, car U_n ≠ 0 pour n ≥ 1.
 
-**Ce que Lean ne certifie pas** : le cas X réel (remplacer X par ⌊X⌋), et la lecture de X^(o(1)) comme « X^ε pour tout ε > 0 ». La constante M est explicite mais très mauvaise (doublement exponentielle en k pour s fixé) ; Lean borne le nombre de sous-corps quadratiques de ℚ(w) par 2^(2^k), le papier par 2^k − 1.
+**X réel et lecture de X^(o(1))** (`AtlasLean/RealX57.lean`, contrôlé par `CheckRealX57.lean`). `paperSetR X p K` est l'ensemble B_X du papier pour X réel (1 < Q ≤ X avec Q entier) et `mem_paperSetR` prouve qu'il contient exactement les lignes éligibles. `Atlas.RealX57.lemma_5_7` : pour tout k ≥ 1 et tout ε > 0, il existe C > 0 tel que, pour tout réel X ≥ 2 et tout premier p avec X < p⁴,
+
+N ≤ C · p^(1/k) · X^ε,  où N = #{(P, Q) ∈ B_X : p ∤ 2QD, v_p(U_τ) ≥ 5(k+1)·4^k}.
+
+C ne dépend que de k et ε. C'est l'énoncé « ≪_k p^(1/k) X^(o(1)) » du lemme 5.7, lu comme « pour tout ε > 0 ». La preuve prend s ≥ 1/ε dans `uniform`, applique la borne à ⌊X⌋ et prend la racine (k·s)-ième.
+
+**Ce que Lean ne certifie pas** : la traduction de la notation ≪ et X^(o(1)) en l'énoncé ci-dessus (c'est une lecture, à vérifier par le lecteur). La constante C est explicite mais très mauvaise ; Lean borne le nombre de sous-corps quadratiques de ℚ(w) par 2^(2^k), le papier par 2^k − 1.
 
 **Comment c'est contrôlé** : le workflow `lean-proof.yml` se déclenche sur les événements configurés des pull requests, les envois vers `main` et les lancements manuels. Il vérifie les empreintes des fichiers de contrôle, compile avec les versions figées, vérifie que les théorèmes ne dépendent que de `propext`, `Classical.choice`, `Quot.sound`, vérifie qu'un axiome ajouté exprès est refusé, puis rejoue les preuves compilées dans le noyau, dans un bac à sable (`lake check --json`). La coche verte du workflow « Construire et publier le site » ne dit rien sur Lean.
 
@@ -107,6 +113,7 @@ cd lean
 lake exe cache get        # récupère Mathlib compilé
 lake build
 lake env lean Check57.lean   # axiomes des théorèmes finaux
+lake env lean CheckRealX57.lean   # axiomes de l'énoncé pour X réel
 lake check --json            # relecture par le noyau (Linux, bubblewrap)
 ```
 
