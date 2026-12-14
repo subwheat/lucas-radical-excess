@@ -1,9 +1,11 @@
 # The Mean Radical Excess along Lucas Norm Lines and the Lucas–Wieferich Weight
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25205155.svg)](https://doi.org/10.5281/zenodo.25205155)
+
 Manuscript, figure code and Lean development for the article of the same title.
 Author: Julien Tournier (Independent Researcher, France), ORCID [0009-0004-6298-7303](https://orcid.org/0009-0004-6298-7303).
 
-The compiled manuscript is `paper/main.pdf` (17 pages). The working notes from which it is assembled (FA17, FA26, FA28) are in the atlas repository https://github.com/subwheat/atlas-nogo.
+The compiled manuscript is `paper/main.pdf` (17 pages). Archived on Zenodo, concept DOI [10.5281/zenodo.25205155](https://doi.org/10.5281/zenodo.25205155), which always resolves to the latest version. The working notes from which it is assembled (FA17, FA26, FA28) are in the atlas repository https://github.com/subwheat/atlas-nogo.
 
 ## Contents
 

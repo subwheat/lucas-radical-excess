@@ -2,8 +2,9 @@ cff-version: 1.2.0
 message: "Please cite the accompanying manuscript when using this work."
 title: "The Mean Radical Excess along Lucas Norm Lines and the Lucas–Wieferich Weight"
 type: software
-version: 1.0.0
+version: 1.0.1
 date-released: "2026-12-14"
+doi: "10.5281/zenodo.25205155"
 repository-code: "https://github.com/subwheat/lucas-radical-excess"
 authors:
   - family-names: "Tournier"
